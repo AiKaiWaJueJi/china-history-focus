@@ -370,3 +370,8 @@
   background: rgba(201, 162, 39, 0.16);
   outline: none;
 }
+
+/* /codex 头部第二个入口（批次 37）：与「← 朝代主页」并排，留出间距 */
+.codex-index-topics {
+  margin-left: 14px;
+}

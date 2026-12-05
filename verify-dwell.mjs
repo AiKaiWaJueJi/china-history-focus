@@ -162,10 +162,11 @@ try {
   await page.mouse.move(800, 12, { steps: 2 })
   await sleep(600)
   /* 顶栏现在有可聚焦的「档案总目」入口（2026-11-20 加），从 body 起算第一次 Tab 落在它上面。
-     这条断言要守的是「模块能靠键盘到达」，不是「第一个 Tab 就必须是模块」——所以最多按三次，
-     第一次命中即算通过；三次都不命中才说明键盘路径真的断了。 */
+     这条断言要守的是「模块能靠键盘到达」，不是「第一个 Tab 就必须是模块」——所以最多按六次，
+     第一次命中即算通过；六次都不命中才说明键盘路径真的断了。
+     （2026-12-05 批次 37：顶栏又多了「主题」链接与主页检索框，可聚焦元素变多，上限从 3 放宽到 6。） */
   let activeByFocus = -1
-  for (let i = 0; i < 3 && activeByFocus < 0; i += 1) {
+  for (let i = 0; i < 6 && activeByFocus < 0; i += 1) {
     await page.keyboard.press('Tab')
     await sleep(260)
     activeByFocus = await activeIndex()

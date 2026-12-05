@@ -29,6 +29,8 @@ const UI = [
   'verify-codex-ui.mjs',
   // 档案总目（/codex）：检索 / 筛选 / 点行开抽屉 / ESC 两级语义（2026-11-20 新增）
   'verify-codex-index.mjs',
+  // 主题速览页（/topics）：五主题 / 入口可点开抽屉（2026-12-05 批次 37 新增）
+  'verify-topics.mjs',
   'verify-wudai.mjs',
   // 宋辽金西夏并立视图（/dynasty/song/parallel）：四行 / 未立国为空 / 翻页节点 / 点卡进君主档案（2026-11-21 新增）
   'verify-song-parallel.mjs',

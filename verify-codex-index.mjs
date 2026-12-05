@@ -67,13 +67,14 @@ try {
   /* ---------------- 1. 入口 ---------------- */
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle2' })
   await sleep(500)
-  const nav = await page.$eval('.app-nav', (el) => ({
+  /* 顶栏现在有「主题」「档案总目」两个链接，按 href 精确选，别拿第一个当档案总目 */
+  const nav = await page.$eval('.app-nav[href="/codex"]', (el) => ({
     text: el.textContent.trim(),
     href: el.getAttribute('href') ?? '',
   }))
   check('主页顶栏有「档案总目」入口', nav.text === '档案总目' && nav.href.endsWith('/codex'), `${nav.text} → ${nav.href}`)
 
-  await page.click('.app-nav')
+  await page.click('.app-nav[href="/codex"]')
   await sleep(700)
   check('点入口进入 /codex', page.url().endsWith('/codex'), page.url())
   const phase = await page.$eval('.app-sub', (el) => el.textContent.trim())

@@ -180,6 +180,9 @@ export function CodexIndex() {
           <Link className="codex-index-back" to="/">
             ← 朝代主页
           </Link>
+          <Link className="codex-index-back codex-index-topics" to="/topics">
+            主题速览
+          </Link>
           <h2 className="codex-index-title">档案总目</h2>
           <p className="codex-index-sub">
             全库 {total} 条 · 帝王 {kindCounts.emperor ?? 0} / 君主 {kindCounts.ruler ?? 0} / 政权{' '}

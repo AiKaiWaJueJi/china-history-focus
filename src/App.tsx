@@ -22,6 +22,7 @@ import { JinChronicleStage } from './features/endgame/JinChronicleStage'
 import { FallStage } from './features/fall/FallStage'
 import { CodexDrawer } from './features/codex/CodexDrawer'
 import { CodexIndex } from './features/codex/CodexIndex'
+import { TopicsPage } from './features/topics/TopicsPage'
 import { RouterBridge } from './router/RouterBridge'
 import { ErrorBoundary } from './lib/ErrorBoundary'
 import { useCodexStore } from './store/useCodexStore'
@@ -45,24 +46,30 @@ function Shell() {
   const location = useLocation()
   const atGallery = location.pathname === '/'
   const atCodex = location.pathname === '/codex'
+  const atTopics = location.pathname === '/topics'
   /*
     顶栏的两行小字要跟着页面走：
     过渡页与沙盘的 ESC 只退到本朝时间轴（过渡页还会先弹确认），
     早先所有页都写「ESC 返回朝代主页」，是把用户往沟里带。
   */
-  const phase = atCodex
-    ? 'codex index'
-    : /\/parallel$/.test(location.pathname)
-      ? 'parallel timeline'
-      : /\/fall(\/|$)/.test(location.pathname)
-      ? 'fall / transition'
-      : /\/endgame$/.test(location.pathname)
-        ? 'endgame / sandbox'
-        : atGallery
-          ? 'dynasty gallery / phase 1'
-          : 'emperor timeline / phase 2'
-  const hint = atCodex
-    ? '输入即检索 · ESC 先清空再返回主页'
+  /* 主题页是独立的第二入口，不挂在任何朝代下，所以最先短路 */
+  const phase = atTopics
+    ? 'topic index'
+    : atCodex
+      ? 'codex index'
+      : /\/parallel$/.test(location.pathname)
+        ? 'parallel timeline'
+        : /\/fall(\/|$)/.test(location.pathname)
+          ? 'fall / transition'
+          : /\/endgame$/.test(location.pathname)
+            ? 'endgame / sandbox'
+            : atGallery
+              ? 'dynasty gallery / phase 1'
+              : 'emperor timeline / phase 2'
+  const hint = atTopics
+    ? '按主题读 · 点条目开档案 · 顶栏「档案总目」可检索'
+    : atCodex
+      ? '输入即检索 · ESC 先清空再返回主页'
     : phase === 'parallel timeline'
       ? '滚轮 / ← → 翻页 · 点卡片看档案 · ESC 回宋时间轴'
     : atGallery
@@ -98,6 +105,9 @@ function Shell() {
         <div className="app-right">
           {atGallery ? <GallerySearch /> : null}
           <span className="app-hint">
+            <Link className="app-nav" to="/topics">
+              主题
+            </Link>
             <Link className="app-nav" to="/codex">
               档案总目
             </Link>
@@ -117,6 +127,7 @@ function Shell() {
             <Route path="/dynasty/:dynastyId/fall/:chapter?" element={<FallStage />} />
             <Route path="/dynasty/:dynastyId/endgame" element={<EndgameRoute />} />
             <Route path="/codex" element={<CodexIndex />} />
+            <Route path="/topics" element={<TopicsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </ErrorBoundary>
