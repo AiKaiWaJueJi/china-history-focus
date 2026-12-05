@@ -1180,3 +1180,27 @@
 
 
 /* 帝王卡右上角只留一个装饰点（原先的「档」按钮已改为整卡点击） */
+
+/* 常显的一条要事（批次 34）：
+   卡片其余要事仍在 .emp-events 浮层里，hover / focus-visible 才展开；
+   这一条始终可见，触屏也能读到这张卡最代表性的一件事。 */
+.emp-chief {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: rgba(232, 205, 128, 0.92);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
+.emp-chief span {
+  color: rgba(226, 214, 190, 0.6);
+}
+
+/* 双层紧凑态（东周天子层）空间太小，这一条不显示 */
+.emp-card--compact .emp-chief {
+  display: none;
+}

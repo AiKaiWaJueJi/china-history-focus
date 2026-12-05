@@ -17,10 +17,11 @@
  * 注解**不是条目**，所以不混进上面的表：它单独占一段，计数也不并进「共 N 条」。
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import type { CodexEntry, CodexKind } from '../../core/codex'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import type { CodexKind } from '../../core/codex'
 import { KIND_LABEL } from '../../core/codex'
-import { codexById, codexCounts, codexEntries } from '../../data/codex'
+import { codexCounts, codexEntries } from '../../data/codex'
+import { buildCodexIndex, stripMarkers, type IndexedEntry } from '../../data/codexSearch'
 import { dataset } from '../../data'
 import { formatYear } from '../../data/emperorData'
 import { EVENT_SEARCH_TOTAL, searchEventNotes } from '../../data/eventSearch'
@@ -42,22 +43,6 @@ const KIND_HINT: Record<CodexKind, string> = {
   extra: '典制与典故',
 }
 
-interface IndexedEntry {
-  entry: CodexEntry
-  /** 名字/别名/副标题/在位年 —— 命中这些算「高权重」 */
-  head: string
-  /** 正文 + 原文 + 译文 —— 命中算「低权重」 */
-  body: string
-}
-
-/** 正文里的 [[显示名|id]] 标记在检索时要先去掉，否则搜「id」会命中每一条。
-    注意标记的**第一段才是显示名、第二段是 id**（见 core/codex.ts 的解析规则）：
-    写成 \`[[王翦|f_wangjian]]\` 时留在正文里的是「王翦」；
-    光秃的 \`[[f_wangjian]]\` 才是 id，替换成条目名（取不到就丢掉）。 */
-const stripMarkers = (text: string) =>
-  text.replace(/\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]/g, (_m: string, a: string, b?: string) =>
-    b ? a : codexById.get(a)?.name ?? '',
-  )
 
 /**
  * 默认排序键：先按主页朝代顺序（周→清），朝代内**帝王 → 诸侯 → 战役 → 人物 → 典制**，
@@ -75,21 +60,6 @@ function buildOrder(dynRank: Map<string, number>): Map<string, number> {
   return order
 }
 
-function buildIndex(): IndexedEntry[] {
-  return codexEntries.map((entry) => ({
-    entry,
-    head: [entry.name, ...(entry.alias ?? []), entry.subtitle ?? '', entry.years ?? '', ...(entry.tags ?? [])]
-      .join(' ')
-      .toLowerCase(),
-    body: [
-      stripMarkers(entry.body),
-      ...entry.quotes.flatMap((q) => [q.text, q.translation, q.work]),
-      entry.noQuote ?? '',
-    ]
-      .join(' ')
-      .toLowerCase(),
-  }))
-}
 
 /**
  * 命中词高亮：只标**第一处**，返回节点而不是注入 HTML。
@@ -120,12 +90,13 @@ function snippet(text: string, keyword: string): string {
 export function CodexIndex() {
   const navigate = useNavigate()
   const openEntry = useCodexStore((s) => s.open)
-  const [query, setQuery] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '')
   const [kind, setKind] = useState<CodexKind | 'all'>('all')
   const [dynasty, setDynasty] = useState<string>('all')
   const inputRef = useRef<HTMLInputElement | null>(null)
 
-  const index = useMemo(buildIndex, [])
+  const index = useMemo(buildCodexIndex, [])
   const dynastyName = useMemo(() => {
     const map = new Map<string, string>()
     for (const d of dataset.dynasties) map.set(d.id, d.name)
@@ -185,6 +156,7 @@ export function CodexIndex() {
       const target = event.target as HTMLElement | null
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) {
         setQuery('')
+        setSearchParams({}, { replace: true })
         inputRef.current?.blur()
         event.preventDefault()
         return
@@ -221,13 +193,25 @@ export function CodexIndex() {
             ref={inputRef}
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value
+              setQuery(value)
+              /* 关键词写回 URL：刷新不丢、主页回车跳转过来也能直接出结果 */
+              setSearchParams(value ? { q: value } : {}, { replace: true })
+            }}
             placeholder="搜人名、事件、原文关键词…（如 井陉 / 商鞅 / 朕为始皇帝）"
             aria-label="检索百科库"
             spellCheck={false}
           />
           {query ? (
-            <button type="button" className="codex-index-clear" onClick={() => setQuery('')}>
+            <button
+              type="button"
+              className="codex-index-clear"
+              onClick={() => {
+                setQuery('')
+                setSearchParams({}, { replace: true })
+              }}
+            >
               清空
             </button>
           ) : null}

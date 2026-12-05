@@ -12,6 +12,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { DynastyGallery } from './features/gallery/DynastyGallery'
+import { GallerySearch } from './features/gallery/GallerySearch'
 import { DynastyDetail } from './features/emperor-timeline/DynastyDetail'
 import { NanBeiTimeline } from './features/emperor-timeline/NanBeiTimeline'
 import { WuDaiTimeline } from './features/emperor-timeline/WuDaiTimeline'
@@ -65,7 +66,7 @@ function Shell() {
     : phase === 'parallel timeline'
       ? '滚轮 / ← → 翻页 · 点卡片看档案 · ESC 回宋时间轴'
     : atGallery
-      ? '悬停查看挤压 · 点击进入朝代'
+      ? '悬停看重点 · 点击进入朝代'
       : phase === 'fall / transition'
         ? 'ESC 返回帝王时间轴（先确认）'
         : phase === 'endgame / sandbox'
@@ -94,12 +95,15 @@ function Shell() {
           <h1 className="app-title">中国历史 · 多维学习</h1>
           <span className="app-sub">{phase}</span>
         </div>
-        <span className="app-hint">
-          <Link className="app-nav" to="/codex">
-            档案总目
-          </Link>
-          {hint}
-        </span>
+        <div className="app-right">
+          {atGallery ? <GallerySearch /> : null}
+          <span className="app-hint">
+            <Link className="app-nav" to="/codex">
+              档案总目
+            </Link>
+            {hint}
+          </span>
+        </div>
       </header>
 
       <main className="app-main">

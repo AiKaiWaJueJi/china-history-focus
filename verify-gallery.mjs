@@ -240,11 +240,50 @@ try {
     Boolean(count) && count.includes('21') && count.includes('/ 9'),
     count ?? '未找到计数',
   )
+  const chief = await page
+    .$eval('.emp-chief', (n) => ({ text: n.textContent.trim(), opacity: getComputedStyle(n).opacity }))
+    .catch(() => null)
+  check(
+    '帝王卡有一条要事常显（不是 hover 才出）',
+    Boolean(chief) && chief.opacity === '1' && chief.text.length > 2,
+    JSON.stringify(chief),
+  )
   await page.screenshot({ path: `${OUT}\\03-view2-stub.png` })
 
   await page.keyboard.press('Escape')
   await sleep(500)
   check('ESC 返回朝代主页', Boolean(await page.$('.gallery')))
+
+  /* ---------------- 主页检索框（批次 34） ---------------- */
+  const hasSearch = Boolean(await page.$('.gallery-search input'))
+  check('主页顶栏有检索框', hasSearch)
+  if (hasSearch) {
+    await page.type('.gallery-search input', '商鞅')
+    await sleep(360)
+    const drop = await page.evaluate(() => ({
+      heads: [...document.querySelectorAll('.gs-head')].map((e) => e.textContent.trim()),
+      rows: [...document.querySelectorAll('.gs-row')].length,
+      first: document.querySelector('.gs-name')?.textContent?.trim() ?? '',
+    }))
+    check(
+      '输入即出下拉（条目 + 事件注解两段）',
+      drop.rows > 0 && drop.heads.some((h) => h.startsWith('条目')) && drop.heads.some((h) => h.startsWith('事件注解')),
+      JSON.stringify(drop),
+    )
+    await page.keyboard.press('Enter')
+    await sleep(700)
+    const jumped = await page.evaluate(() => ({
+      url: location.pathname + location.search,
+      q: document.querySelector('input[type="search"]')?.value ?? '',
+      count: document.querySelector('.codex-index-count')?.textContent?.trim() ?? '',
+    }))
+    check(
+      '回车带词跳 /codex，且关键词被接手',
+      /\/codex\?q=/.test(jumped.url) && jumped.q === '商鞅' && jumped.count.includes('商鞅'),
+      JSON.stringify(jumped),
+    )
+  }
+
   check('无控制台错误', errors.length === 0, errors.join(' | '))
 } finally {
   await browser.close()

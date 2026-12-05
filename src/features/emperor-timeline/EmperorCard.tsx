@@ -22,6 +22,7 @@
  */
 import type { CSSProperties } from 'react'
 import type { EmperorRecord } from '../../core/emperorTypes'
+import { formatYear } from '../../data/emperorData'
 import { EventMindMap } from './EventMindMap'
 import { useCodexStore } from '../../store/useCodexStore'
 import { getEntryBySource } from '../../data/codex'
@@ -54,6 +55,12 @@ export function EmperorCard({
     '--portrait': `url("${assetUrl(emperor.portrait)}")`,
   }
 
+  /*
+    常显一条要事（批次 34）：卡片要事浮层原本只在 hover/focus 时 opacity:1，
+    触屏用户与不悬停的读者等于看不到。这里把**数据里的第一条**常显出来，
+    其余仍交给浮层——信息量与画像气势之间取一个折中。
+  */
+  const chief = emperor.events[0] ?? null
   const military = emperor.events.filter((event) => event.dimension === 'military')
   const civic = emperor.events.filter((event) => event.dimension !== 'military')
 
@@ -85,6 +92,12 @@ export function EmperorCard({
           <h2 className="emp-title">{emperor.posthumousTitle}</h2>
           <p className="emp-name">{emperor.personalName}</p>
           <p className="emp-reign">{emperor.reign}</p>
+          {chief ? (
+            <p className="emp-chief">
+              {chief.name}
+              <span> · {formatYear(chief.year)}</span>
+            </p>
+          ) : null}
           {emperor.posthumousRule ? (
             <p className="emp-rule">谥法 · {emperor.posthumousRule}</p>
           ) : null}
