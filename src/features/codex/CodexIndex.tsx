@@ -91,6 +91,23 @@ function buildIndex(): IndexedEntry[] {
   }))
 }
 
+/**
+ * 命中词高亮：只标**第一处**，返回节点而不是注入 HTML。
+ * 只标一处是刻意的——几百行同时渲染时，满屏做全文替换既慢又晃眼。
+ */
+function highlight(text: string, keyword: string) {
+  if (!keyword) return text
+  const at = text.toLowerCase().indexOf(keyword)
+  if (at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="codex-hl">{text.slice(at, at + keyword.length)}</mark>
+      {text.slice(at + keyword.length)}
+    </>
+  )
+}
+
 /** 高亮命中片段：只切出窗口，不做 DOM 级高亮（几百条同时渲染时更省） */
 function snippet(text: string, keyword: string): string {
   const flat = text.replace(/\s+/g, ' ').trim()
@@ -276,9 +293,9 @@ export function CodexIndex() {
               <button type="button" className="codex-row" onClick={() => openEntry(entry.id)}>
                 <span className={`codex-row-kind is-${entry.kind}`}>{KIND_LABEL[entry.kind]}</span>
                 <span className="codex-row-main">
-                  <span className="codex-row-name">{entry.name}</span>
+                  <span className="codex-row-name">{highlight(entry.name, q)}</span>
                   {entry.subtitle ? <span className="codex-row-sub">{entry.subtitle}</span> : null}
-                  {hitBody ? <span className="codex-row-hit">…{hitBody}</span> : null}
+                  {hitBody ? <span className="codex-row-hit">…{highlight(hitBody, q)}</span> : null}
                 </span>
                 <span className="codex-row-meta">
                   {entry.dynastyId ? <em>{dynastyName.get(entry.dynastyId) ?? ''}</em> : null}
@@ -306,12 +323,13 @@ export function CodexIndex() {
             {noteHits.rows.map((row) => {
               const q = query.trim().toLowerCase()
               return (
-                <li key={row.eventId}>
+                <li key={row.eventId} className="codex-note-item">
                   <button
                     type="button"
                     className="codex-note-row"
+                    data-event-id={row.eventId}
                     onClick={() => {
-                      /* 先登记聚焦，再开档案：ArchiveBody 挂载时会取走它 */
+                      /* 先登记聚焦，再开档案：ArchiveBody 挂载时取走；抽屉已开着则靠广播事件 */
                       requestEventFocus(row.eventId)
                       openEntry(row.ownerId)
                     }}
@@ -320,16 +338,27 @@ export function CodexIndex() {
                       注解
                     </span>
                     <span className="codex-row-main">
-                      <span className="codex-row-name">{row.name}</span>
+                      <span className="codex-row-name">{highlight(row.name, q)}</span>
                       <span className="codex-row-sub">
                         {formatYear(row.year)} · {row.ownerName}
                       </span>
-                      <span className="codex-row-hit">…{snippet(row.note, q)}</span>
+                      <span className="codex-row-hit">…{highlight(snippet(row.note, q), q)}</span>
                     </span>
                     <span className="codex-row-meta">
                       <em>{row.ownerCell}</em>
                     </span>
                   </button>
+                  {/* 同名条目互链：注解是档案里的一行，条目才是可读的那一篇 */}
+                  {row.linkedEntryId ? (
+                    <button
+                      type="button"
+                      className="codex-note-link"
+                      title="打开同名百科条目"
+                      onClick={() => openEntry(row.linkedEntryId as string)}
+                    >
+                      条目 · {row.linkedEntryName}
+                    </button>
+                  ) : null}
                 </li>
               )
             })}

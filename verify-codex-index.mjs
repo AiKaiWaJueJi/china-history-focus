@@ -11,7 +11,9 @@
  *   7. 搜索框内 ESC 先清空搜索，再 ESC 才回主页；
  *   8. 全程无 pageerror / console.error；
  *   9. 事件注解（批次 27）：搜事件名 / 注解正文都能命中，点开落到所属君主档案并高亮那一行。
- *      注解不并进「共 N 条」——它不是条目，是条目内部的时间线行。
+ *      注解不并进「共 N 条」——它不是条目，是条目内部的时间线行；
+ *  10. 检索打磨（批次 28）：命中词高亮、注解行 ↔ 同名条目的双向互链、
+ *      同一君主连点两条事件也重新高亮（此前 store 早退会让高亮不刷新）。
  */
 import { readFileSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
@@ -156,6 +158,73 @@ try {
   )
   await page.keyboard.press('Escape')
   await sleep(520)
+
+  /* ---------------- 4c. 检索打磨（批次 28） ---------------- */
+  await typeSearch('兴教门')
+  const marks = await page.evaluate(() =>
+    [...document.querySelectorAll('.codex-note-row .codex-hl')].map((m) => m.textContent.trim()),
+  )
+  check('命中的词在结果里有高亮', marks.includes('兴教门'), marks.join(' / ') || '(无高亮)')
+
+  await typeSearch('赤壁')
+  const withLink = await page.evaluate(() =>
+    [...document.querySelectorAll('.codex-note-item')].map((li) => ({
+      name: li.querySelector('.codex-row-name')?.textContent?.trim() ?? '',
+      link: li.querySelector('.codex-note-link')?.textContent?.trim() ?? '',
+    })),
+  )
+  check(
+    '事件名恰好是条目名时给出互链',
+    withLink.some((r) => r.name.includes('赤壁') && r.link.includes('条目 · 赤壁之战')),
+    JSON.stringify(withLink.slice(0, 3)),
+  )
+
+  await page.evaluate(() => document.querySelector('.codex-note-link').click())
+  await sleep(760)
+  const linkDrawerName = await page.evaluate(
+    () => document.querySelector('.codex-drawer .codex-name')?.textContent?.trim() ?? '',
+  )
+  check('点互链打开的是条目本身', linkDrawerName === '赤壁之战', linkDrawerName)
+  const backLink = await page.evaluate(() => ({
+    head: document.querySelector('.codex-drawer .codex-annotations .codex-sec')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    owners: [...document.querySelectorAll('.codex-drawer .codex-annotations .codex-chip')].map((c) =>
+      c.textContent.replace(/\s+/g, ' ').trim(),
+    ),
+  }))
+  check(
+    '条目抽屉能反查同名注解（条目 → 档案）',
+    backLink.head.includes('档案里的同名注解') && backLink.owners.some((t) => t.includes('漢献帝')),
+    `${backLink.head} :: ${backLink.owners.join(' / ')}`,
+  )
+  await page.keyboard.press('Escape')
+  await sleep(520)
+
+  /* 同一位君主连点两条事件：档案已经开着（store 早退，不重挂），也要重新聚焦 */
+  await typeSearch('后唐庄宗')
+  const twoRows = await page.evaluate(() =>
+    [...document.querySelectorAll('.codex-note-row')]
+      .slice(0, 2)
+      .map((r) => r.getAttribute('data-event-id') ?? ''),
+  )
+  if (twoRows.length < 2 || !twoRows[0] || twoRows[0] === twoRows[1]) {
+    check('同一君主有两条以上注解可点（前置）', false, JSON.stringify(twoRows))
+  } else {
+    await page.evaluate(() => document.querySelectorAll('.codex-note-row')[0].click())
+    await sleep(720)
+    await page.evaluate(() => document.querySelectorAll('.codex-note-row')[1].click())
+    await sleep(760)
+    const refocus = await page.evaluate(() => ({
+      focusId: document.querySelector('.codex-drawer .codex-event-item.is-focus')?.getAttribute('data-event-id') ?? '',
+      name: document.querySelector('.codex-drawer .codex-name')?.textContent?.trim() ?? '',
+    }))
+    check(
+      '同一君主连点两条也能重新高亮',
+      refocus.focusId === twoRows[1] && refocus.name === '后唐庄宗',
+      `聚焦 ${refocus.focusId || '(无)'} / 期望 ${twoRows[1]} / 档案 ${refocus.name}`,
+    )
+    await page.keyboard.press('Escape')
+    await sleep(520)
+  }
 
   /* 名字命中优先于正文命中：搜「韩信」时第一条必须是人物「韩信」 */
   await typeSearch('韩信')

@@ -19,6 +19,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { CodexEntry } from '../../core/codex'
 import { KIND_LABEL } from '../../core/codex'
 import { codexById, relatedEntries } from '../../data/codex'
+import { formatYear } from '../../data/emperorData'
+import { annotationRowsForName } from '../../data/eventSearch'
 import { hasStructuredArchive } from '../../data/archive'
 import {
   useCodexCurrentId,
@@ -27,6 +29,7 @@ import {
   useCodexStore,
 } from '../../store/useCodexStore'
 import { ArchiveBody } from './ArchiveBody'
+import { requestEventFocus } from './eventFocus'
 import { RichText } from './RichText'
 import './codex.css'
 
@@ -115,6 +118,8 @@ function CodexCard({ entry, onDrill }: { entry: CodexEntry; onDrill: (id: string
   const related = relatedEntries(entry).slice(0, 8)
   /* 帝王 / 诸侯：结构化时间线（全量事件 + 点开详情）；其余类型仍是纯文本正文 */
   const structured = hasStructuredArchive(entry)
+  /* 条目 → 同名注解（批次 28）：事件条目「赤壁之战」能反查到谁的档案里有这一条 */
+  const annotations = annotationRowsForName(entry.name)
   return (
     <>
       <header className="codex-head">
@@ -148,6 +153,35 @@ function CodexCard({ entry, onDrill }: { entry: CodexEntry; onDrill: (id: string
         ) : (
           <RichText text={entry.body} onDrill={onDrill} />
         )}
+
+        {/* 同名注解：点一位君主 = 打开他的档案并聚焦这一行（与检索页同一套交接） */}
+        {annotations.length ? (
+          <section className="codex-archive-sec codex-annotations">
+            <h3 className="codex-sec">
+              档案里的同名注解
+              <em>{annotations.length} 条</em>
+            </h3>
+            <div className="codex-event-chips">
+              {annotations.slice(0, 8).map((row) => (
+                <button
+                  key={row.eventId}
+                  type="button"
+                  className="codex-chip"
+                  onClick={() => {
+                    requestEventFocus(row.eventId)
+                    onDrill(row.ownerId)
+                  }}
+                >
+                  <em>{formatYear(row.year)}</em>
+                  {row.ownerName}
+                </button>
+              ))}
+            </div>
+            {annotations.length > 8 ? (
+              <p className="codex-annotations-more">另有 {annotations.length - 8} 位，可在 /codex 检索这条事件名查看全部</p>
+            ) : null}
+          </section>
+        ) : null}
       </div>
 
       {related.length ? (

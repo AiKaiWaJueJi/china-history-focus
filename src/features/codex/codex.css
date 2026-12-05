@@ -778,3 +778,14 @@ body:has(.codex-drawer) .app-shell {
 .codex-noquote--scope .codex-noquote-label {
   color: rgba(140, 168, 160, 0.62);
 }
+
+/* 条目 → 同名注解（批次 28）：事件条目抽屉底部列出「谁的档案里有这一条」 */
+.codex-annotations .codex-event-chips {
+  margin-top: 2px;
+}
+
+.codex-annotations-more {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: rgba(226, 214, 190, 0.4);
+}

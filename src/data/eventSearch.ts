@@ -17,6 +17,7 @@
  *   · 检索命中后两者的行为也不同：条目只开抽屉，注解要**开所属档案 + 高亮那一行**。
  */
 import { codexById } from './codex'
+import { entryForEventName } from './archive'
 import { listEmperorArchives, listLordArchives } from './emperorData'
 import eventNotesJson from './event-notes.json'
 
@@ -38,6 +39,12 @@ export interface EventSearchRow {
   ownerCell: string
   /** 用于与 /codex 的朝代筛选联动（南北朝 / 五代 / 宋 等） */
   dynastyId: string
+  /**
+   * 事件名恰好命中百科条目时，给出互链目标（「赤壁之战」注解 ↔ 事件条目 ev_chibi）。
+   * 用 archive.ts 的 entryForEventName：先精确、再「事件名以条目名开头」，取最长。
+   */
+  linkedEntryId: string | null
+  linkedEntryName: string | null
 }
 
 function buildRows(): EventSearchRow[] {
@@ -49,6 +56,7 @@ function buildRows(): EventSearchRow[] {
     for (const event of ref.emperor.events) {
       const note = NOTES[event.id]
       if (!note) continue
+      const linked = entryForEventName(event.name)
       rows.push({
         eventId: event.id,
         name: event.name,
@@ -59,6 +67,8 @@ function buildRows(): EventSearchRow[] {
         ownerKind: 'emperor',
         ownerCell: ref.dynastyName,
         dynastyId: ref.dynastyId,
+        linkedEntryId: linked?.id ?? null,
+        linkedEntryName: linked?.name ?? null,
       })
     }
   }
@@ -69,6 +79,7 @@ function buildRows(): EventSearchRow[] {
     for (const event of ref.lord.events) {
       const note = NOTES[event.id]
       if (!note) continue
+      const linked = entryForEventName(event.name)
       rows.push({
         eventId: event.id,
         name: event.name,
@@ -79,6 +90,8 @@ function buildRows(): EventSearchRow[] {
         ownerKind: 'lord',
         ownerCell: ref.lord.state,
         dynastyId: ref.dynastyId,
+        linkedEntryId: linked?.id ?? null,
+        linkedEntryName: linked?.name ?? null,
       })
     }
   }
@@ -92,6 +105,22 @@ export const EVENT_SEARCH_ROWS: EventSearchRow[] = buildRows()
 
 /** 注解总数（页面头部展示用；与 event-notes.json 的有效条数一致） */
 export const EVENT_SEARCH_TOTAL = EVENT_SEARCH_ROWS.length
+
+/**
+ * 事件名 → 注解行（抽屉侧反查用：打开「赤壁之战」条目时，列出谁的档案里有同名注解）。
+ * 只认**精确同名**：条目「崖山海战」对得上事件「崖山海战」；
+ * 不做前缀匹配——「安史」若前缀匹配上「安史之乱」，列出来的就不是同一件事了。
+ */
+const ROWS_BY_NAME = new Map<string, EventSearchRow[]>()
+for (const row of EVENT_SEARCH_ROWS) {
+  const list = ROWS_BY_NAME.get(row.name) ?? []
+  list.push(row)
+  ROWS_BY_NAME.set(row.name, list)
+}
+
+export function annotationRowsForName(name: string): EventSearchRow[] {
+  return ROWS_BY_NAME.get(name.trim()) ?? []
+}
 
 export interface EventSearchResult {
   rows: EventSearchRow[]

@@ -21,7 +21,7 @@ import {
   linkify,
   type EventDetail,
 } from '../../data/archive'
-import { takeEventFocus } from './eventFocus'
+import { EVENT_FOCUS_EVENT, takeEventFocus } from './eventFocus'
 import { RichText } from './RichText'
 
 interface ArchiveBodyProps {
@@ -162,7 +162,17 @@ function EventTimeline({
 export function ArchiveBody({ entry, onDrill }: ArchiveBodyProps) {
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set())
   /* 一次性聚焦请求：从 /codex 搜到事件注解再点进来时，那一行已经登记在这里 */
-  const [focusId] = useState<string | null>(() => takeEventFocus())
+  const [focusId, setFocusId] = useState<string | null>(() => takeEventFocus())
+
+  /* 抽屉已经开着时不会重挂，靠事件把新的聚焦点送进来（同一位君主连点两条事件） */
+  useEffect(() => {
+    const onFocus = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail
+      if (typeof id === 'string' && id) setFocusId(id)
+    }
+    window.addEventListener(EVENT_FOCUS_EVENT, onFocus)
+    return () => window.removeEventListener(EVENT_FOCUS_EVENT, onFocus)
+  }, [])
 
   useEffect(() => {
     if (!focusId) return

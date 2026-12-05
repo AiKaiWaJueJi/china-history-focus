@@ -321,3 +321,52 @@
 .codex-row-kind.is-eventnote {
   color: rgba(150, 168, 196, 0.9);
 }
+
+/* ---- 检索打磨（2026-12-05 批次 28） ---- */
+
+/* 命中词：只标一处，底色淡金，字号不动——检索页的字号一变更难扫读 */
+.codex-hl {
+  padding: 0 1px;
+  color: #f6ecd4;
+  background: rgba(201, 162, 39, 0.26);
+  border-radius: 2px;
+}
+
+/* 注解行 + 同名条目互链：行本身仍是「开所属档案」，右侧多一个「条目」出口。
+   互链单独成按钮而不是塞进行里：一行里两个动作，嵌套按钮既不合法也难点。 */
+.codex-note-item {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.codex-note-item .codex-note-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-bottom: none;
+}
+
+.codex-note-link {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0 8px 0 6px;
+  padding: 3px 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(201, 162, 39, 0.85);
+  background: rgba(201, 162, 39, 0.08);
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.codex-note-link:hover,
+.codex-note-link:focus-visible {
+  color: #f6ecd4;
+  border-color: rgba(201, 162, 39, 0.66);
+  background: rgba(201, 162, 39, 0.16);
+  outline: none;
+}
