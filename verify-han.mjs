@@ -36,6 +36,42 @@ try {
   check('分页点 10 个', shell.dots === 10, String(shell.dots))
   check('画像走 CSS 变量且指向 han-*', shell.portraits.every((s) => s.includes('/portraits/han-')), JSON.stringify(shell.portraits))
 
+  /* ---------------- 本朝帝王目录（批次 35） ---------------- */
+  const roster = await page.evaluate(() => ({
+    toggle: document.querySelector('.roster-toggle')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    cardH: Math.round(document.querySelector('.emp-card')?.getBoundingClientRect().height ?? 0),
+  }))
+  check('页脚有「本朝帝王 27 位」目录开关', roster.toggle.includes('本朝帝王 27 位'), roster.toggle)
+
+  await page.evaluate(() => document.querySelector('.roster-toggle').click())
+  await sleep(320)
+  const rosterOpen = await page.evaluate(() => ({
+    expanded: document.querySelector('.roster-toggle')?.getAttribute('aria-expanded'),
+    items: document.querySelectorAll('.roster-item').length,
+    cardH: Math.round(document.querySelector('.emp-card')?.getBoundingClientRect().height ?? 0),
+  }))
+  check(
+    '展开后列出全部 27 位，且卡片高度不变',
+    rosterOpen.expanded === 'true' && rosterOpen.items === 27 && Math.abs(rosterOpen.cardH - roster.cardH) <= 2,
+    JSON.stringify(rosterOpen),
+  )
+
+  await page.evaluate(() => {
+    const hit = [...document.querySelectorAll('.roster-item')].find((i) => /漢武帝/.test(i.textContent))
+    hit?.click()
+  })
+  await sleep(850)
+  const jumped = await page.evaluate(() => ({
+    count: document.querySelector('.timeline-count')?.textContent?.trim(),
+    focus: document.querySelector('.emp-card.is-roster-focus .emp-title')?.textContent?.trim() ?? '',
+  }))
+  check('点漢武帝跳到第 2 页并高亮该卡', Boolean(jumped.count?.includes('第 2 / 10')) && jumped.focus === '漢武帝', JSON.stringify(jumped))
+
+  /* 收起来，免得挡住后续分页点 */
+  await page.evaluate(() => document.querySelector('.roster-toggle').click())
+  await sleep(260)
+
+
   const goPage = async (n) => {
     await page.click(`[aria-label="第 ${n} 页"]`)
     await sleep(900)

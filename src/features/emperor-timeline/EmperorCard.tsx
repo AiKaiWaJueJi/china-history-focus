@@ -36,6 +36,8 @@ interface EmperorCardProps {
   layout?: EmperorCardLayout
   /** 双层布局下的紧凑样式（天子层被弱化） */
   compact?: boolean
+  /** 目录跳转后短暂高亮（2.4 秒后由父级撤掉） */
+  focused?: boolean
 }
 
 type CardStyle = CSSProperties & {
@@ -47,6 +49,7 @@ export function EmperorCard({
   index,
   layout = 'split',
   compact = false,
+  focused = false,
 }: EmperorCardProps) {
   const openCodex = useCodexStore((s) => s.open)
   /* 帝王 / 诸侯的 sourceId 就是自己的 id；取不到条目时卡片退化为纯展示 */
@@ -69,7 +72,7 @@ export function EmperorCard({
 
   return (
     <article
-      className={`emp-card${compact ? ' emp-card--compact' : ''}`}
+      className={`emp-card${compact ? ' emp-card--compact' : ''}${focused ? ' is-roster-focus' : ''}`}
       style={style}
       tabIndex={openArchive ? 0 : undefined}
       data-index={index}

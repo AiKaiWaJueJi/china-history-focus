@@ -20,6 +20,7 @@ import {
   getDynastySegments,
   hasDynastyClosing,
   getDynastyClosingLabel,
+  formatYear,
 } from '../../data/emperorData'
 import { EmperorPager } from './EmperorPager'
 import { LordsRow } from './LordsRow'
@@ -87,6 +88,9 @@ export function DynastyDetail() {
 
   const [pageIndex, setPageIndex] = useState(0)
   const [direction, setDirection] = useState(1)
+  /* 本朝帝王目录（批次 35）：默认收起，点名字翻页并短暂高亮那张卡 */
+  const [rosterOpen, setRosterOpen] = useState(false)
+  const [rosterFocusId, setRosterFocusId] = useState<string | null>(null)
 
   const emperors = useMemo(() => data?.emperors ?? [], [data])
   const segments = segmentsData?.segments ?? []
@@ -244,6 +248,13 @@ export function DynastyDetail() {
   }, [location.state, pageCount])
 
   /* ---------------- 当前页所属分段 → 决定布局 ---------------- */
+  /* 高亮 2.4 秒后自动褪去：目录只是指路，不是选中态，别一直挂在卡上 */
+  useEffect(() => {
+    if (!rosterFocusId) return
+    const timer = window.setTimeout(() => setRosterFocusId(null), 2400)
+    return () => window.clearTimeout(timer)
+  }, [rosterFocusId])
+
   const pageEmperors = pages[pageIndex] ?? []
   const pageSegmentId = pageEmperors[0]?.segmentId
 
@@ -333,6 +344,7 @@ export function DynastyDetail() {
       </header>
 
       {segments.length > 0 ? (
+
         <SegmentAxis
           segments={segments}
           currentPage={pageEmperors}
@@ -356,6 +368,7 @@ export function DynastyDetail() {
                 pageSize={PAGE_SIZE}
                 layout="stacked-top"
                 compact
+                focusId={rosterFocusId}
               />
             </div>
             <LordsRow lords={activeLords} />
@@ -366,11 +379,48 @@ export function DynastyDetail() {
             pageIndex={pageIndex}
             direction={direction}
             pageSize={PAGE_SIZE}
+            focusId={rosterFocusId}
           />
         )}
       </div>
 
       <footer className="timeline-foot">
+        {/* 本朝帝王目录（批次 35）：页脚一行，下拉向上开，不占时间轴高度 */}
+        {/* 本朝帝王目录：一屏的人名都在这里，点谁翻到谁那一页 */}
+        {emperors.length > PAGE_SIZE ? (
+        <section className="timeline-roster" aria-label="本朝帝王目录">
+        <button
+        type="button"
+        className="roster-toggle"
+        aria-expanded={rosterOpen}
+        onClick={() => setRosterOpen((open) => !open)}
+        >
+        本朝帝王 {emperors.length} 位
+        <span className="roster-caret" aria-hidden="true">
+        {rosterOpen ? '▴' : '▾'}
+        </span>
+        </button>
+        {rosterOpen ? (
+        <div className="roster-list">
+        {emperors.map((emperor, index) => (
+        <button
+        key={emperor.id}
+        type="button"
+        className={`roster-item${emperor.id === rosterFocusId ? ' is-active' : ''}`}
+        onClick={() => {
+        setRosterFocusId(emperor.id)
+        handleChange(pageOfEmperor(index))
+        }}
+        title={`${emperor.posthumousTitle} ${emperor.reign}`}
+        >
+        <span className="roster-name">{emperor.posthumousTitle}</span>
+        <span className="roster-year">{formatYear(emperor.startYear)}</span>
+        </button>
+        ))}
+        </div>
+        ) : null}
+        </section>
+        ) : null}
         <div className="timeline-progress">
           {Array.from({ length: pageCount }, (_, i) => (
             <button

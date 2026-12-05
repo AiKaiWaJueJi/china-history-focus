@@ -21,6 +21,8 @@ interface EmperorPagerProps {
   pageSize: number
   layout?: EmperorCardLayout
   compact?: boolean
+  /** 目录跳转后要短暂高亮的那位君主（可空） */
+  focusId?: string | null
 }
 
 const variants = {
@@ -36,6 +38,7 @@ export function EmperorPager({
   pageSize,
   layout = 'split',
   compact = false,
+  focusId = null,
 }: EmperorPagerProps) {
   const prefersReducedMotion = useReducedMotion()
   const emptySlots = Math.max(0, pageSize - pageEmperors.length)
@@ -64,6 +67,7 @@ export function EmperorPager({
               index={index}
               layout={layout}
               compact={compact}
+              focused={emperor.id === focusId}
             />
           ))}
           {Array.from({ length: emptySlots }, (_, i) => (

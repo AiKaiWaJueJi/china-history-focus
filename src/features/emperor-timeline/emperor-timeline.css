@@ -1204,3 +1204,102 @@
 .emp-card--compact .emp-chief {
   display: none;
 }
+
+/* 本朝帝王目录（批次 35）：页脚一行 + 向上展开的面板。
+   放页脚是为了不占时间轴高度——大卡尺寸与分页版式保持原样。 */
+.timeline-roster {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.roster-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: rgba(201, 162, 39, 0.9);
+  background: rgba(201, 162, 39, 0.07);
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.roster-toggle:hover,
+.roster-toggle:focus-visible {
+  color: #f6ecd4;
+  background: rgba(201, 162, 39, 0.14);
+  border-color: rgba(201, 162, 39, 0.62);
+  outline: none;
+}
+
+.roster-caret {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.roster-list {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  width: max-content;
+  max-width: min(760px, 80vw);
+  max-height: 210px;
+  padding: 10px;
+  overflow-y: auto;
+  background: #16130f;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.roster-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  color: rgba(240, 235, 224, 0.9);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.roster-item:hover,
+.roster-item:focus-visible {
+  color: #f6ecd4;
+  border-color: rgba(201, 162, 39, 0.6);
+  background: rgba(201, 162, 39, 0.14);
+  outline: none;
+}
+
+.roster-item.is-active {
+  color: #14100a;
+  background: rgba(201, 162, 39, 0.86);
+  border-color: rgba(201, 162, 39, 0.86);
+}
+
+.roster-year {
+  font-size: 10.5px;
+  color: rgba(226, 214, 190, 0.45);
+}
+
+.roster-item.is-active .roster-year {
+  color: rgba(20, 16, 10, 0.62);
+}
+
+/* 目录跳转后的短暂高亮：只描一圈，不改卡片内容 */
+.emp-card.is-roster-focus {
+  outline: 2px solid rgba(201, 162, 39, 0.8);
+  outline-offset: -3px;
+}
