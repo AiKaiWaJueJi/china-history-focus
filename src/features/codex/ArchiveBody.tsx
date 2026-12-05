@@ -11,6 +11,7 @@
 import { useEffect, useState } from 'react'
 import type { CodexEntry } from '../../core/codex'
 import { formatYear, getEmperorArchive, getLordArchive } from '../../data/emperorData'
+import { markEmperorRead } from '../../lib/readProgress'
 import {
   DIMENSION_LABEL,
   buildEventTimeline,
@@ -193,6 +194,11 @@ export function ArchiveBody({ entry, onDrill }: ArchiveBodyProps) {
     })
 
   const id = entry.sourceId ?? entry.id
+
+  /* 进度记录（批次 36）：只有帝王 / 君主算「读过」，诸侯与词条不进这条线 */
+  useEffect(() => {
+    if (entry.kind === 'emperor' || entry.kind === 'ruler') markEmperorRead(id)
+  }, [entry.kind, id])
 
   /* ---------------- 帝王 / 十国君主 ---------------- */
   const emperorRefIsRuler = entry.kind === 'ruler'

@@ -25,6 +25,7 @@ import {
 import { EmperorPager } from './EmperorPager'
 import { LordsRow } from './LordsRow'
 import { SegmentAxis } from './SegmentAxis'
+import { dynastyReadStats, useReadProgress } from '../../lib/readProgress'
 import { useWheelPaging } from './useWheelPaging'
 import './emperor-timeline.css'
 
@@ -89,6 +90,12 @@ export function DynastyDetail() {
   const [pageIndex, setPageIndex] = useState(0)
   const [direction, setDirection] = useState(1)
   /* 本朝帝王目录（批次 35）：默认收起，点名字翻页并短暂高亮那张卡 */
+  const readMap = useReadProgress()
+  const readStats = useMemo(
+    () => dynastyReadStats(dynastyId ?? ''),
+    /* readMap 变化即重算（依赖快照引用，不读内容） */
+    [dynastyId, readMap],
+  )
   const [rosterOpen, setRosterOpen] = useState(false)
   const [rosterFocusId, setRosterFocusId] = useState<string | null>(null)
 
@@ -339,6 +346,11 @@ export function DynastyDetail() {
           <span className="timeline-count">
             共 {emperors.length} 位帝王 · 第 {pageIndex + 1} / {Math.max(pageCount, 1)} 页
           </span>
+          {readStats.total ? (
+            <span className="timeline-read" title="打开过档案的帝王算作读过（只存在本机）">
+              已读 {readStats.read} / {readStats.total}
+            </span>
+          ) : null}
           <span className="timeline-hint">滚轮 / ← → 翻页 · ESC 返回</span>
         </div>
       </header>

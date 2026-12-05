@@ -75,6 +75,12 @@ try {
   const activeBefore = before[HOVER_INDEX]
   check('默认全部等分', before.every((r) => Math.abs(r.w - baseW) <= 1), `${baseW}px`)
 
+  /* 进度（批次 36）：宽态展开里要能看到「已读 X / N 位」 */
+  const readLine = await page
+    .$eval('.dyn-panel .dyn-read', (n) => n.textContent.replace(/\s+/g, ' ').trim())
+    .catch(() => '')
+  check('主页面板显示本朝已读进度', /已读 \d+ \/ \d+ 位/.test(readLine), readLine)
+
   await page.screenshot({ path: `${OUT}\\01-gallery-default.png` })
 
   /* ---------------- 激活 ---------------- */

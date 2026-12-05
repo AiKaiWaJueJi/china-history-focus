@@ -13,6 +13,7 @@
 import type { CSSProperties } from 'react'
 import type { Dynasty } from '../../core/types'
 import { resolveDynastyFont, shortPeriod } from '../../lib/fonts'
+import { dynastyReadStats, useReadProgress } from '../../lib/readProgress'
 
 interface DynastyPanelProps {
   dynasty: Dynasty
@@ -30,6 +31,11 @@ type PanelStyle = CSSProperties & {
 }
 
 export function DynastyPanel({ dynasty, index, onOpen }: DynastyPanelProps) {
+  /* 订阅进度快照：读过一位就刷新（12 块同订，成本可忽略） */
+  useReadProgress()
+  const readStats = dynastyReadStats(dynasty.id)
+  const readPct = readStats.total ? Math.round((readStats.read / readStats.total) * 100) : 0
+
   const style: PanelStyle = {
     '--accent': dynasty.accent,
     '--accent-soft': dynasty.accentSoft,
@@ -54,6 +60,10 @@ export function DynastyPanel({ dynasty, index, onOpen }: DynastyPanelProps) {
       <span className="dyn-light" aria-hidden="true" />
       {/* 顶部主题色展签线 */}
       <span className="dyn-edge" aria-hidden="true" />
+      {/* 读过比例：极细一条贴面板底边；为 0 不画，免得 12 块都挂空线 */}
+      {readStats.read > 0 ? (
+        <span className="dyn-readbar" style={{ '--read': `${readPct}%` } as CSSProperties} aria-hidden="true" />
+      ) : null}
 
       <span className="dyn-body">
         <span className="dyn-ord">{String(index + 1).padStart(2, '0')}</span>
@@ -69,6 +79,9 @@ export function DynastyPanel({ dynasty, index, onOpen }: DynastyPanelProps) {
             <span className="dyn-detail-line">{dynasty.subPeriods.join(' · ')}</span>
             <span className="dyn-detail-line">都 {dynasty.capital}</span>
             <span className="dyn-detail-item">{dynasty.representativeItem}</span>
+            <span className="dyn-detail-line dyn-read">
+              已读 {readStats.read} / {readStats.total} 位
+            </span>
           </span>
         </span>
       </span>

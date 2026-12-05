@@ -605,3 +605,31 @@
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.32);
 }
+
+/* ---------------- 阅读进度（批次 36） ---------------- */
+/* 主页面板：读过比例画成底边 2px 细线，宽度即百分比；不参与布局 */
+.dyn-readbar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: var(--read);
+  background: var(--accent);
+  opacity: 0.8;
+  transition: width 400ms var(--ease-out);
+  pointer-events: none;
+}
+
+/* 宽态展开的最后一行数字；窄态本来就整体淡出，不必单独处理 */
+.dyn-read {
+  color: var(--accent-soft);
+  opacity: 0.9;
+}
+
+/* 朝代页头部：与「共 N 位帝王」同排的已读计数 */
+.timeline-read {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(201, 162, 39, 0.8);
+  font-variant-numeric: tabular-nums;
+}

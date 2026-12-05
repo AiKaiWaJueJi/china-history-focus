@@ -36,6 +36,23 @@ try {
   check('分页点 10 个', shell.dots === 10, String(shell.dots))
   check('画像走 CSS 变量且指向 han-*', shell.portraits.every((s) => s.includes('/portraits/han-')), JSON.stringify(shell.portraits))
 
+  /* ---------------- 阅读进度（批次 36） ---------------- */
+  const readAt = async () => page.$eval('.timeline-read', (n) => n.textContent.replace(/\s+/g, ' ').trim()).catch(() => '')
+  check('初始显示「已读 0 / 27」', (await readAt()) === '已读 0 / 27', await readAt())
+
+  await page.evaluate(() => document.querySelector('article[aria-label^="打开"]')?.click())
+  await sleep(800)
+  await page.keyboard.press('Escape')
+  await sleep(500)
+  const readAfter = await readAt()
+  check('打开过一次后变「已读 1 / 27」', readAfter === '已读 1 / 27', readAfter)
+
+  await page.reload({ waitUntil: 'networkidle2' })
+  await page.waitForSelector('.pager')
+  await sleep(700)
+  const readReload = await readAt()
+  check('刷新后进度仍在（localStorage）', readReload === '已读 1 / 27', readReload)
+
   /* ---------------- 本朝帝王目录（批次 35） ---------------- */
   const roster = await page.evaluate(() => ({
     toggle: document.querySelector('.roster-toggle')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
