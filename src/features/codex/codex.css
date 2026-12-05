@@ -568,6 +568,14 @@ body:has(.codex-drawer) .app-shell {
   background: rgba(201, 162, 39, 0.05);
 }
 
+/* 从 /codex 的事件注解检索跳进来时，指向的那一行要一眼看见（批次 27）。
+   用 box-shadow 描一圈而不是加粗/变色：阅读位置变了，文字本身不该变样。 */
+.codex-event-item.is-focus {
+  border-color: rgba(201, 162, 39, 0.72);
+  background: rgba(201, 162, 39, 0.12);
+  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.3);
+}
+
 .codex-event {
   display: flex;
   align-items: center;

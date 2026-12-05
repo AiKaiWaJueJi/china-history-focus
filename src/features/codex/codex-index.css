@@ -150,7 +150,8 @@
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.codex-row {
+.codex-row,
+.codex-note-row {
   display: flex;
   align-items: baseline;
   gap: 14px;
@@ -164,7 +165,8 @@
   transition: background 180ms var(--ease-out);
 }
 
-.codex-row:hover {
+.codex-row:hover,
+.codex-note-row:hover {
   background: rgba(201, 162, 39, 0.07);
 }
 
@@ -259,3 +261,63 @@
 /* 十国：君主与政权两类的行首标签配色（与帝王同色系但更暗，避免抢眼） */
 .codex-row-kind.is-ruler { color: rgba(180, 150, 96, 0.88); }
 .codex-row-kind.is-regime { color: rgba(130, 150, 170, 0.88); }
+
+
+/* -------------------------------------------------------------------------- */
+/* 事件注解检索段（2026-12-05 批次 27）                                        */
+/* -------------------------------------------------------------------------- */
+/* 与条目行共用一套排版，但行类名是 .codex-note-row：
+   verify-codex-index 用 .codex-row 数「条目行数」，两种行混用会让计数断言假通过。 */
+.codex-index-sub-note {
+  color: rgba(201, 162, 39, 0.55);
+}
+
+.codex-index-notes {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 46%;
+  border-top: 1px solid rgba(201, 162, 39, 0.22);
+}
+
+.codex-index-notes-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 9px 4px 5px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: rgba(226, 214, 190, 0.5);
+}
+
+.codex-index-notes-title {
+  color: rgba(201, 162, 39, 0.88);
+  letter-spacing: 0.1em;
+}
+
+.codex-index-notes-head em {
+  font-style: normal;
+  color: rgba(201, 162, 39, 0.7);
+}
+
+.codex-index-notes-hint {
+  margin-left: auto;
+  color: rgba(226, 214, 190, 0.36);
+}
+
+.codex-notes-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* 「注解」徽章：与条目行的事件红区分开——它是档案里的时间线行，不是独立条目 */
+.codex-row-kind.is-eventnote {
+  color: rgba(150, 168, 196, 0.9);
+}

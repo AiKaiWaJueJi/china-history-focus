@@ -378,6 +378,14 @@ export function getEmperorArchive(id: string): EmperorArchiveRef | null {
   return EMPEROR_ARCHIVE.get(id) ?? null
 }
 
+/**
+ * 全量遍历：事件检索要按「事件 → 所属君主」反查，光有按 id 的单查不够。
+ * 顺序取 Map 的插入序（十二朝世系 → 南北朝 → 十国 → 辽夏金），稳定可复现。
+ */
+export function listEmperorArchives(): EmperorArchiveRef[] {
+  return [...EMPEROR_ARCHIVE.values()]
+}
+
 
 export interface LordArchiveRef {
   lord: Lord
@@ -393,6 +401,11 @@ for (const [dynastyId, doc] of Object.entries(LORDS)) {
 
 export function getLordArchive(id: string): LordArchiveRef | null {
   return LORD_ARCHIVE.get(id) ?? null
+}
+
+/** 全量遍历诸侯档案（西周 12 位），用途同 listEmperorArchives */
+export function listLordArchives(): LordArchiveRef[] {
+  return [...LORD_ARCHIVE.values()]
 }
 
 /**

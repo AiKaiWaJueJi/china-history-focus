@@ -9,7 +9,9 @@
  *   5. 类型 / 朝代筛选真的收窄，且计数跟着变；
  *   6. 点一行 = 开抽屉（唯一阅读界面），ESC 只关抽屉、不离开本页；
  *   7. 搜索框内 ESC 先清空搜索，再 ESC 才回主页；
- *   8. 全程无 pageerror / console.error。
+ *   8. 全程无 pageerror / console.error；
+ *   9. 事件注解（批次 27）：搜事件名 / 注解正文都能命中，点开落到所属君主档案并高亮那一行。
+ *      注解不并进「共 N 条」——它不是条目，是条目内部的时间线行。
  */
 import { readFileSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
@@ -17,6 +19,8 @@ import puppeteer from 'puppeteer-core'
 const BASE = process.env.APP_URL ?? 'http://localhost:5180'
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 const EXPECTED = JSON.parse(readFileSync('src/data/codex.entries.json', 'utf8')).entries.length
+const NOTES = JSON.parse(readFileSync('src/data/event-notes.json', 'utf8'))
+const NOTE_TOTAL = Object.keys(NOTES).filter((key) => key !== '_readme').length
 
 const browser = await puppeteer.launch({
   executablePath: EDGE,
@@ -76,6 +80,11 @@ try {
   /* ---------------- 2. 总量 ---------------- */
   const headSub = await page.$eval('.codex-index-sub', (el) => el.textContent.replace(/\s+/g, ' ').trim())
   check('全库总量与生成物一致', headSub.includes(`全库 ${EXPECTED} 条`), `期望 ${EXPECTED}，页面「${headSub}」`)
+  check(
+    '事件注解总数与 event-notes.json 一致',
+    headSub.includes(`事件注解 ${NOTE_TOTAL} 条可检索`),
+    `期望 ${NOTE_TOTAL}，页面「${headSub}」`,
+  )
 
   /* ---------------- 3. 默认排序 ---------------- */
   const first = (await rows()).slice(0, 3)
@@ -96,6 +105,57 @@ try {
   )
   const countText = await count()
   check('检索结果计数与列表条数一致', countText.includes(`命中 ${hits.length} 条`), countText)
+
+  /* ---------------- 4b. 事件注解检索（批次 27） ---------------- */
+  /* 注解是「条目内部的时间线行」，不是条目：单独一段、单独计数，点开要落到所属君主档案 */
+  await typeSearch('兴教门')
+  const noteRows = await page.evaluate(() =>
+    [...document.querySelectorAll('.codex-note-row')].map((r) => ({
+      name: r.querySelector('.codex-row-name')?.textContent?.trim() ?? '',
+      sub: r.querySelector('.codex-row-sub')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      meta: r.querySelector('.codex-row-meta')?.textContent?.trim() ?? '',
+    })),
+  )
+  check(
+    '搜事件名能命中「事件注解」段',
+    noteRows.length === 1 && noteRows[0].name === '兴教门之变',
+    JSON.stringify(noteRows),
+  )
+  check(
+    '注解行带年份与所属君主',
+    noteRows[0]?.sub.includes('926') && noteRows[0]?.sub.includes('后唐庄宗'),
+    noteRows[0]?.sub ?? '(空)',
+  )
+  const noteCountText = await count()
+  check('计数行同时报注解命中数（不并进条目数）', noteCountText.includes('事件注解 1 条'), noteCountText)
+
+  await typeSearch('郭从谦')
+  const byNoteName = await page.evaluate(() =>
+    [...document.querySelectorAll('.codex-note-row')].map((r) => r.querySelector('.codex-row-name')?.textContent?.trim() ?? ''),
+  )
+  check('搜注解正文里的人名也能命中', byNoteName.includes('兴教门之变'), byNoteName.join(' / '))
+
+  await typeSearch('兴教门')
+  await page.evaluate(() => document.querySelector('.codex-note-row').click())
+  await sleep(900)
+  const noteJump = await page.evaluate(() => {
+    const drawer = document.querySelector('.codex-drawer')
+    const focus = drawer?.querySelector('.codex-event-item.is-focus')
+    return {
+      name: drawer?.querySelector('.codex-name')?.textContent?.trim() ?? '',
+      focusId: focus?.getAttribute('data-event-id') ?? '',
+      focusName: focus?.querySelector('.codex-event-name')?.textContent?.trim() ?? '',
+      expanded: Boolean(focus?.querySelector('.codex-event-detail')),
+    }
+  })
+  check('点注解行打开的是所属君主档案', noteJump.name === '后唐庄宗', noteJump.name)
+  check(
+    '命中的那一行被高亮并自动展开',
+    noteJump.focusName === '兴教门之变' && noteJump.expanded && noteJump.focusId === 'ev_fdtangzhuangzong_xingjiao',
+    `${noteJump.focusName} / expanded=${noteJump.expanded} / ${noteJump.focusId}`,
+  )
+  await page.keyboard.press('Escape')
+  await sleep(520)
 
   /* 名字命中优先于正文命中：搜「韩信」时第一条必须是人物「韩信」 */
   await typeSearch('韩信')

@@ -8,7 +8,7 @@
  *   · **不造史实**：注解来自 event-notes.json，没写注解的事件退回元数据，
  *     并在头部如实标出「注解 N / 共 M」。
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CodexEntry } from '../../core/codex'
 import { formatYear, getEmperorArchive, getLordArchive } from '../../data/emperorData'
 import {
@@ -21,6 +21,7 @@ import {
   linkify,
   type EventDetail,
 } from '../../data/archive'
+import { takeEventFocus } from './eventFocus'
 import { RichText } from './RichText'
 
 interface ArchiveBodyProps {
@@ -33,22 +34,30 @@ const EVAL_LABEL = { good: '美谥', neutral: '平谥', bad: '恶谥' } as const
 function EventItem({
   detail,
   open,
+  focused,
   onToggle,
   onDrill,
 }: {
   detail: EventDetail
+  /** 用户手点的展开状态 */
   open: boolean
+  /** 从 /codex 事件注解检索跳进来时命中的那一行：强制展开 + 描边 */
+  focused: boolean
   onToggle: () => void
   onDrill: (id: string) => void
 }) {
   const { event, note, entry, rulers, segment } = detail
+  const expanded = open || focused
   return (
-    <li className={`codex-event-item${open ? ' is-open' : ''}`}>
+    <li
+      className={`codex-event-item${expanded ? ' is-open' : ''}${focused ? ' is-focus' : ''}`}
+      data-event-id={event.id}
+    >
       <button
         type="button"
         className="codex-event"
         onClick={onToggle}
-        aria-expanded={open}
+        aria-expanded={expanded}
         data-dimension={event.dimension}
       >
         <span className="codex-event-year">{formatYear(event.year)}</span>
@@ -56,11 +65,11 @@ function EventItem({
         <span className="codex-event-name">{event.name}</span>
         <span className="codex-event-dim">{DIMENSION_LABEL[event.dimension] ?? event.dimension}</span>
         <span className="codex-event-caret" aria-hidden="true">
-          {open ? '−' : '+'}
+          {expanded ? '−' : '+'}
         </span>
       </button>
 
-      {open ? (
+      {expanded ? (
         <div className="codex-event-detail">
           {note ? (
             /* 注解里的词条名会被 linkify 织成可点链接（「韩信」「冒顿单于」这类） */
@@ -123,11 +132,14 @@ function EventItem({
 function EventTimeline({
   details,
   openIds,
+  focusId,
   onToggle,
   onDrill,
 }: {
   details: EventDetail[]
   openIds: Set<string>
+  /** 检索命中、需要自动展开并高亮的那一条（可空） */
+  focusId: string | null
   onToggle: (id: string) => void
   onDrill: (id: string) => void
 }) {
@@ -138,6 +150,7 @@ function EventTimeline({
           key={detail.event.id}
           detail={detail}
           open={openIds.has(detail.event.id)}
+          focused={detail.event.id === focusId}
           onToggle={() => onToggle(detail.event.id)}
           onDrill={onDrill}
         />
@@ -148,6 +161,19 @@ function EventTimeline({
 
 export function ArchiveBody({ entry, onDrill }: ArchiveBodyProps) {
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set())
+  /* 一次性聚焦请求：从 /codex 搜到事件注解再点进来时，那一行已经登记在这里 */
+  const [focusId] = useState<string | null>(() => takeEventFocus())
+
+  useEffect(() => {
+    if (!focusId) return
+    /* 等抽屉的进场动画起势再滚，否则 scrollIntoView 会被 transform 抵消 */
+    const timer = window.setTimeout(() => {
+      document
+        .querySelector(`[data-event-id="${focusId}"]`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }, 180)
+    return () => window.clearTimeout(timer)
+  }, [focusId])
   const toggle = (id: string) =>
     setOpenIds((prev) => {
       const next = new Set(prev)
@@ -227,6 +253,7 @@ export function ArchiveBody({ entry, onDrill }: ArchiveBodyProps) {
           <EventTimeline
             details={timeline}
             openIds={openIds}
+            focusId={focusId}
             onToggle={toggle}
             onDrill={onDrill}
           />
@@ -298,6 +325,7 @@ export function ArchiveBody({ entry, onDrill }: ArchiveBodyProps) {
             <EventTimeline
               details={details}
               openIds={openIds}
+              focusId={focusId}
               onToggle={toggle}
               onDrill={onDrill}
             />

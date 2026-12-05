@@ -10,6 +10,11 @@
  *      （抽屉盖在本页之上，关掉就回到刚才的检索位置）；
  *   3. **按「命中位置」排序**：名字/别名命中优先于正文命中，避免搜「秦」时满屏都是正文里
  *      顺带提了一句秦的条目。
+ *
+ * 批次 27 补的一层：**事件注解也参与检索**（2026-12-05）。
+ * 765 条「在位要事」原先只能顺着帝王档案往下翻，不知道属于谁就查不到；
+ * 现在按事件名 / 君主名 / 注解正文都能命中，点开直接落到所属档案并高亮那一行。
+ * 注解**不是条目**，所以不混进上面的表：它单独占一段，计数也不并进「共 N 条」。
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -17,7 +22,10 @@ import type { CodexEntry, CodexKind } from '../../core/codex'
 import { KIND_LABEL } from '../../core/codex'
 import { codexById, codexCounts, codexEntries } from '../../data/codex'
 import { dataset } from '../../data'
+import { formatYear } from '../../data/emperorData'
+import { EVENT_SEARCH_TOTAL, searchEventNotes } from '../../data/eventSearch'
 import { useCodexStore } from '../../store/useCodexStore'
+import { requestEventFocus } from './eventFocus'
 import './codex-index.css'
 
 /** 类型筛选的展示顺序：先人（帝王/君主/政权/诸侯/人物），再事（战役），最后制度 */
@@ -138,6 +146,15 @@ export function CodexIndex() {
     return scored
   }, [index, kind, dynasty, query, order])
 
+  /**
+   * 事件注解命中：与条目检索联动同一套筛选——
+   * 类型筛选选了具体类型时整段隐藏（用户要的是那一类条目），朝代筛选继续生效。
+   */
+  const noteHits = useMemo(
+    () => (kind === 'all' ? searchEventNotes(query, { dynastyId: dynasty }) : { rows: [], total: 0 }),
+    [query, kind, dynasty],
+  )
+
   /* 进页面就把光标放进检索框：这是一个「为检索而生」的页面，不自动聚焦等于多按一次 Tab */
   useEffect(() => {
     inputRef.current?.focus()
@@ -179,6 +196,7 @@ export function CodexIndex() {
             全库 {total} 条 · 帝王 {kindCounts.emperor ?? 0} / 君主 {kindCounts.ruler ?? 0} / 政权{' '}
             {kindCounts.regime ?? 0} / 诸侯 {kindCounts.lord ?? 0} / 人物 {kindCounts.character ?? 0} / 战役{' '}
             {kindCounts.battle ?? 0} / 事件 {kindCounts.event ?? 0} / 典制 {kindCounts.extra ?? 0}
+            <span className="codex-index-sub-note"> · 事件注解 {EVENT_SEARCH_TOTAL} 条可检索</span>
           </p>
         </div>
         <div className="codex-index-search">
@@ -244,7 +262,8 @@ export function CodexIndex() {
 
       <p className="codex-index-count" aria-live="polite">
         {query ? `「${query}」命中 ${shown} 条` : `共 ${shown} 条`}
-        {shown === 0 ? ' · 换个关键词试试，或清空筛选' : ''}
+        {query && noteHits.total ? ` · 事件注解 ${noteHits.total} 条` : ''}
+        {!shown && !noteHits.total ? ' · 换个关键词试试，或清空筛选' : ''}
       </p>
 
       <ul className="codex-index-list">
@@ -271,6 +290,52 @@ export function CodexIndex() {
           )
         })}
       </ul>
+
+      {/* 事件注解不是条目，单独一段：计数不并进「共 N 条」，行类名也与条目行分开 */}
+      {noteHits.total ? (
+        <section className="codex-index-notes" aria-label="事件注解命中">
+          <p className="codex-index-notes-head">
+            <span className="codex-index-notes-title">事件注解</span>
+            <em>{noteHits.total} 条命中</em>
+            <span className="codex-index-notes-hint">
+              {noteHits.total > noteHits.rows.length ? `显示前 ${noteHits.rows.length} 条 · ` : ''}
+              点开跳到所属档案并高亮那一行
+            </span>
+          </p>
+          <ul className="codex-notes-list">
+            {noteHits.rows.map((row) => {
+              const q = query.trim().toLowerCase()
+              return (
+                <li key={row.eventId}>
+                  <button
+                    type="button"
+                    className="codex-note-row"
+                    onClick={() => {
+                      /* 先登记聚焦，再开档案：ArchiveBody 挂载时会取走它 */
+                      requestEventFocus(row.eventId)
+                      openEntry(row.ownerId)
+                    }}
+                  >
+                    <span className="codex-row-kind is-eventnote" title="君主档案里的「在位要事」注解">
+                      注解
+                    </span>
+                    <span className="codex-row-main">
+                      <span className="codex-row-name">{row.name}</span>
+                      <span className="codex-row-sub">
+                        {formatYear(row.year)} · {row.ownerName}
+                      </span>
+                      <span className="codex-row-hit">…{snippet(row.note, q)}</span>
+                    </span>
+                    <span className="codex-row-meta">
+                      <em>{row.ownerCell}</em>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : null}
     </div>
   )
 }
