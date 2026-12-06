@@ -7,6 +7,9 @@
  */
 .app-right {
   position: relative;
+  /* 抬到主页挤压面板之上：.gallery-search 的 transform 会把它变成独立 stacking context，
+     下拉的 z-index 只在内部有效；面板带 will-change，按 DOM 顺序会盖住顶栏。 */
+  z-index: 70;
   display: flex;
   align-items: center;
   gap: 14px;
