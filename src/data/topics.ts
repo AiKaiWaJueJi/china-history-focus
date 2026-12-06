@@ -138,6 +138,12 @@ export const TOPICS: Topic[] = [
       { id: 'f_linzexu', why: '虎门销烟：禁烟与通商的正面碰撞' },
       { id: 'f_zhengchenggong', why: '驱荷兰、据台湾，海疆上的最后一个明政权' },
       { id: 'f_huoqubing', why: '封狼居胥，汉军骑兵的极限' },
+      { id: 'f_guanzhong', why: '通货积财、九合诸侯，春秋第一相' },
+      { id: 'f_shangyang', why: '变法强秦，自己却死于自己定的法' },
+      { id: 'f_fanzhongyan', why: '庆历新政与「先天下之忧而忧」' },
+      { id: 'f_yuqian', why: '土木之后守住京师，夺门之后被杀' },
+      { id: 'f_xiean', why: '淝水捷报传来，他还在下棋' },
+      { id: 'f_baozheng', why: '「关节不到，有阎罗包老」' },
     ],
   },
   {
