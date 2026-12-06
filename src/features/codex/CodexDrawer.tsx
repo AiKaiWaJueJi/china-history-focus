@@ -15,6 +15,7 @@
  * 帝王 / 诸侯走 ArchiveBody（结构化时间线），其余类型仍走纯文本 RichText。
  */
 import { useEffect, useRef } from 'react'
+import { markCodexRead } from '../../lib/readProgress'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type { CodexEntry } from '../../core/codex'
 import { KIND_LABEL } from '../../core/codex'
@@ -239,6 +240,11 @@ export function CodexDrawer() {
   useEffect(() => {
     if (open) panelRef.current?.focus()
   }, [open])
+
+  /* 打开即算读过（批次 41 起所有条目都记，不只帝王/君主档案） */
+  useEffect(() => {
+    if (entry) markCodexRead(entry.id)
+  }, [entry])
 
   if (!open || !entry) return null
 

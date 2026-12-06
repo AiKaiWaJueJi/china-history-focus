@@ -50,13 +50,29 @@ function emit() {
   for (const listener of listeners) listener()
 }
 
-/** 打开档案时调用。只认帝王/君主（有结构化档案的），诸侯与词条不入进度 */
-export function markEmperorRead(id: string): void {
+/** 进度最多留 200 条，超出按时间丢最旧的（防止 localStorage 无限长） */
+const MAX_READ = 200
+
+/** 打开任意百科条目时调用：战役 / 事件 / 人物 / 典制也进「最近读过」 */
+export function markCodexRead(id: string): void {
   if (!id || snapshot[id]) return
-  if (!getEmperorArchive(id)) return
-  snapshot = { ...snapshot, [id]: Date.now() }
+  const next: ReadMap = { ...snapshot, [id]: Date.now() }
+  const keys = Object.keys(next)
+  if (keys.length > MAX_READ) {
+    keys
+      .sort((x, y) => next[x] - next[y])
+      .slice(0, keys.length - MAX_READ)
+      .forEach((k) => delete next[k])
+  }
+  snapshot = next
   persist()
   emit()
+}
+
+/** 朝代页「已读 X / N」只统计帝王/君主档案：别的条目不算进这个分母 */
+export function markEmperorRead(id: string): void {
+  if (!getEmperorArchive(id)) return
+  markCodexRead(id)
 }
 
 export function isEmperorRead(id: string): boolean {

@@ -306,6 +306,19 @@ try {
   const live = await page.evaluate(() => document.querySelector('.codex-index-count')?.getAttribute('aria-live'))
   check('结果计数是 aria-live（读屏能听到命中变化）', live === 'polite', String(live))
 
+  /* ---------------- 8b. 白话桥（批次 41） ---------------- */
+  await typeSearch('米价')
+  await sleep(240)
+  const bridge = await page.evaluate(() => ({
+    count: document.querySelector('.codex-index-count')?.textContent?.trim() ?? '',
+    names: [...document.querySelectorAll('.codex-index-bridge .codex-row-name')].map((e) => e.textContent.trim()),
+  }))
+  check(
+    '0 命中时给白话建议，且不并进命中数',
+    bridge.count.includes('命中 0 条') && bridge.names.includes('贞观之治'),
+    JSON.stringify(bridge),
+  )
+
   /* ---------------- 9. 无异常 ---------------- */
   check('全程无 JS 异常 / console.error', errors.length === 0, errors.slice(0, 2).join(' | '))
 } finally {

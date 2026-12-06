@@ -21,6 +21,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import type { CodexKind } from '../../core/codex'
 import { KIND_LABEL } from '../../core/codex'
 import { codexCounts, codexEntries } from '../../data/codex'
+import { suggestByBridge } from '../../data/searchBridges'
 import { buildCodexIndex, scoreEntry, stripMarkers, type IndexedEntry } from '../../data/codexSearch'
 import { dataset } from '../../data'
 import { formatYear } from '../../data/emperorData'
@@ -133,6 +134,9 @@ export function CodexIndex() {
     else scored.sort((a, b) => (order.get(a.item.entry.id) ?? 0) - (order.get(b.item.entry.id) ?? 0))
     return scored
   }, [index, kind, dynasty, query, order])
+
+  /** 条目 0 命中时给的白话兜底建议（不并入命中计数） */
+  const bridgeHits = useMemo(() => (query.trim() ? suggestByBridge(query) : []), [query])
 
   /**
    * 事件注解命中：与条目检索联动同一套筛选——
@@ -294,6 +298,31 @@ export function CodexIndex() {
           )
         })}
       </ul>
+
+      {query.trim() && results.length === 0 && bridgeHits.length ? (
+        <section className="codex-index-bridge" aria-label="白话兜底建议">
+          <p className="codex-index-notes-head">
+            <span className="codex-index-notes-title">没搜到？按这些说法试试</span>
+            <em>{bridgeHits.length} 条建议 · 不在命中数内</em>
+          </p>
+          <ul className="codex-index-list">
+            {bridgeHits.map(({ term, entry }) => (
+              <li key={entry.id}>
+                <button type="button" className="codex-row" onClick={() => openEntry(entry.id)}>
+                  <span className={`codex-row-kind is-${entry.kind}`}>{KIND_LABEL[entry.kind]}</span>
+                  <span className="codex-row-main">
+                    <span className="codex-row-name">{entry.name}</span>
+                    <span className="codex-row-hit">
+                      「{term}」相关{entry.subtitle ? ` · ${entry.subtitle}` : ''}
+                    </span>
+                  </span>
+                  <span className="codex-row-meta" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* 事件注解不是条目，单独一段：计数不并进「共 N 条」，行类名也与条目行分开 */}
       {noteHits.total ? (

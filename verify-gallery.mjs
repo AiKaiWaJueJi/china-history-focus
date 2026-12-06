@@ -319,6 +319,29 @@ try {
   await page.keyboard.press('Escape')
   await sleep(420)
 
+  /* ---------------- 白话桥 + 键盘选择（批次 41） ---------------- */
+  await page.click('.gallery-search input')
+  await page.type('.gallery-search input', '米价')
+  await sleep(380)
+  const bridge = await page.evaluate(() => ({
+    heads: [...document.querySelectorAll('.gs-head')].map((e) => e.textContent.trim()),
+    names: [...document.querySelectorAll('.gs-name')].map((e) => e.textContent.trim()),
+  }))
+  check(
+    '搜「米价」给出白话兜底建议（条目 0 命中时）',
+    bridge.heads.some((h) => h.includes('没搜到条目')) && bridge.names.includes('贞观之治'),
+    JSON.stringify(bridge),
+  )
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await sleep(660)
+  check(
+    '↓ + Enter 打开第一条建议',
+    (await page.evaluate(() => document.querySelector('.codex-drawer .codex-name')?.textContent?.trim() ?? '')) === '贞观之治',
+  )
+  await page.keyboard.press('Escape')
+  await sleep(420)
+
   check('无控制台错误', errors.length === 0, errors.join(' | '))
 } finally {
   await browser.close()

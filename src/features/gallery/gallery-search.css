@@ -85,7 +85,8 @@
 }
 
 .gs-row:hover,
-.gs-row:focus-visible {
+.gs-row:focus-visible,
+.gs-row.is-active {
   background: rgba(201, 162, 39, 0.13);
   outline: none;
 }
@@ -130,4 +131,12 @@
   .gallery-search-drop {
     width: 260px;
   }
+}
+
+/* 键盘提示：只在下拉内部，最后一行小字 */
+.gs-keyhint {
+  margin: 2px 8px 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: rgba(226, 214, 190, 0.32);
 }
