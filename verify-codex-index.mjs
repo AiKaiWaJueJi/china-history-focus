@@ -232,6 +232,11 @@ try {
   const hanxin = (await rows())[0]
   check('名字命中排在正文命中之前', hanxin?.name === '韩信', hanxin?.name ?? '(空)')
 
+  /* 事件名精确命中优先（批次 40）：搜事件全名时，事件条目必须排第一 */
+  await typeSearch('王安石变法')
+  const eventFirst = (await rows())[0]
+  check('事件名精确命中排第一', eventFirst?.name === '王安石变法', eventFirst?.name ?? '(空)')
+
   /* ---------------- 5. 筛选 ---------------- */
   await page.evaluate(() => document.querySelector('.codex-index-clear')?.click())
   await sleep(220)

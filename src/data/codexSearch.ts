@@ -54,16 +54,32 @@ export interface ScoredEntry {
 }
 
 /**
+ * 单条打分（0 = 不命中）：
+ *   3 = 事件名精确命中（如搜「王安石变法」正好是那条事件的名字）
+ *   2 = 名字/别名/副标题/在位年/标签命中
+ *   1 = 正文（条目正文、原文、译文、留白）命中
+ * 空查询返回 0，由调用方决定是「全出」还是「不出」。
+ */
+export function scoreEntry(item: IndexedEntry, query: string): number {
+  const q = query.trim().toLowerCase()
+  if (!q) return 0
+  if (item.entry.kind === 'event' && item.entry.name.toLowerCase() === q) return 3
+  if (item.head.includes(q)) return 2
+  if (item.body.includes(q)) return 1
+  return 0
+}
+
+/**
  * 纯打分，不排序（排序键依赖各页自己的「通史顺序」，由调用方决定）。
  * 空查询返回空数组——「没输入」不等于「命中全部」，这一点两处调用方都依赖。
  */
 export function scoreEntries(index: IndexedEntry[], query: string): ScoredEntry[] {
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
   if (!q) return []
   const out: ScoredEntry[] = []
   for (const item of index) {
-    if (item.head.includes(q)) out.push({ item, score: 2 })
-    else if (item.body.includes(q)) out.push({ item, score: 1 })
+    const score = scoreEntry(item, q)
+    if (score) out.push({ item, score })
   }
   return out
 }

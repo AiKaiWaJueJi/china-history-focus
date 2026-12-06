@@ -15,6 +15,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatYear } from '../../data/emperorData'
 import { buildCodexIndex, scoreEntries } from '../../data/codexSearch'
+import { codexById } from '../../data/codex'
+import { useReadProgress } from '../../lib/readProgress'
 import { searchEventNotes } from '../../data/eventSearch'
 import { useCodexStack, useCodexStore } from '../../store/useCodexStore'
 import { requestEventFocus } from '../codex/eventFocus'
@@ -29,9 +31,20 @@ export function GallerySearch() {
   const boxRef = useRef<HTMLInputElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
 
-  /** 517 条索引只建一次；主页是首屏，这点开销在空闲时段完成 */
+  /** 522 条索引只建一次；主页是首屏，这点开销在空闲时段完成 */
   const index = useMemo(buildCodexIndex, [])
   const trimmed = query.trim()
+  /** 最近读过：进度只记帝王/君主档案，按时间倒序取前 4 条，取不到条目就跳过 */
+  const readMap = useReadProgress()
+  const recent = useMemo(
+    () =>
+      Object.entries(readMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([id]) => ({ id, entry: codexById.get(id) }))
+        .flatMap((x) => (x.entry ? [{ id: x.id, entry: x.entry }] : []))
+        .slice(0, 4),
+    [readMap],
+  )
 
   const entryHits = useMemo(
     () =>
@@ -43,7 +56,7 @@ export function GallerySearch() {
   const noteHits = useMemo(() => searchEventNotes(trimmed, { limit: 5 }), [trimmed])
 
   const hasHits = entryHits.length > 0 || noteHits.total > 0
-  const openDropdown = Boolean(trimmed) && hasHits && focused
+  const openDropdown = focused && (trimmed ? hasHits : recent.length > 0)
 
   /* 点外面收起下拉（输入框保持内容，方便继续改） */
   useEffect(() => {
@@ -60,7 +73,11 @@ export function GallerySearch() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       if (drawerOpen) return
-      if (!query) return
+      if (!query) {
+        setFocused(false)
+        boxRef.current?.blur()
+        return
+      }
       setQuery('')
       setFocused(false)
       boxRef.current?.blur()
@@ -97,7 +114,37 @@ export function GallerySearch() {
 
       {openDropdown ? (
         <div className="gallery-search-drop" role="listbox" aria-label="检索结果">
-          {entryHits.length ? (
+          {!trimmed ? (
+            <>
+              <p className="gs-head">最近读过 · {recent.length} 条</p>
+              {recent.map(({ id, entry }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="gs-row"
+                  onClick={() => {
+                    setFocused(false)
+                    openEntry(id)
+                  }}
+                >
+                  <span className="gs-name">{entry.name}</span>
+                  <span className="gs-meta">{entry.subtitle ?? ''}</span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="gs-all"
+                onClick={() => {
+                  setFocused(false)
+                  navigate('/codex')
+                }}
+              >
+                去档案总目检索全部条目 →
+              </button>
+            </>
+          ) : null}
+
+          {trimmed && entryHits.length ? (
             <>
               <p className="gs-head">条目 · {entryHits.length} 条</p>
               {entryHits.map(({ item }) => (
@@ -117,7 +164,7 @@ export function GallerySearch() {
             </>
           ) : null}
 
-          {noteHits.total ? (
+          {trimmed && noteHits.total ? (
             <>
               <p className="gs-head">事件注解 · {noteHits.total} 条</p>
               {noteHits.rows.map((row) => (
@@ -140,9 +187,11 @@ export function GallerySearch() {
             </>
           ) : null}
 
-          <button type="button" className="gs-all" onClick={gotoCodex}>
-            在档案总目中查看全部结果 ↵
-          </button>
+          {trimmed ? (
+            <button type="button" className="gs-all" onClick={gotoCodex}>
+              在档案总目中查看全部结果 ↵
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

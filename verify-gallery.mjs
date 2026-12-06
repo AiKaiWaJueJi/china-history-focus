@@ -290,6 +290,35 @@ try {
     )
   }
 
+  /* ---------------- 主页检索框：最近读过（批次 40） ---------------- */
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'china-history-focus:read:v1',
+      JSON.stringify({ tang_taizong: Date.now(), han_gao: Date.now() - 1000 }),
+    ),
+  )
+  await page.goto(`${URL}/`, { waitUntil: 'networkidle2' })
+  await sleep(400)
+  await page.click('.gallery-search input')
+  await sleep(320)
+  const recent = await page.evaluate(() => ({
+    heads: [...document.querySelectorAll('.gs-head')].map((e) => e.textContent.trim()),
+    names: [...document.querySelectorAll('.gs-name')].map((e) => e.textContent.trim()),
+  }))
+  check(
+    '空输入聚焦出「最近读过」，最近打开的一条排第一',
+    recent.heads.some((h) => h.startsWith('最近读过')) && recent.names[0] === '唐太宗',
+    JSON.stringify(recent),
+  )
+  await page.evaluate(() => document.querySelector('.gs-row')?.click())
+  await sleep(620)
+  check(
+    '点最近读过直接开抽屉',
+    (await page.evaluate(() => document.querySelector('.codex-drawer .codex-name')?.textContent?.trim() ?? '')) === '唐太宗',
+  )
+  await page.keyboard.press('Escape')
+  await sleep(420)
+
   check('无控制台错误', errors.length === 0, errors.join(' | '))
 } finally {
   await browser.close()

@@ -21,7 +21,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import type { CodexKind } from '../../core/codex'
 import { KIND_LABEL } from '../../core/codex'
 import { codexCounts, codexEntries } from '../../data/codex'
-import { buildCodexIndex, stripMarkers, type IndexedEntry } from '../../data/codexSearch'
+import { buildCodexIndex, scoreEntry, stripMarkers, type IndexedEntry } from '../../data/codexSearch'
 import { dataset } from '../../data'
 import { formatYear } from '../../data/emperorData'
 import { EVENT_SEARCH_TOTAL, searchEventNotes } from '../../data/eventSearch'
@@ -126,8 +126,8 @@ export function CodexIndex() {
         scored.push({ item, score: 0 })
         continue
       }
-      if (item.head.includes(q)) scored.push({ item, score: 2 })
-      else if (item.body.includes(q)) scored.push({ item, score: 1 })
+      const score = scoreEntry(item, q)
+      if (score) scored.push({ item, score })
     }
     if (q) scored.sort((a, b) => b.score - a.score || (order.get(a.item.entry.id) ?? 0) - (order.get(b.item.entry.id) ?? 0))
     else scored.sort((a, b) => (order.get(a.item.entry.id) ?? 0) - (order.get(b.item.entry.id) ?? 0))
