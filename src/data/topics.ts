@@ -150,7 +150,7 @@ export const TOPICS: Topic[] = [
       { id: 'f_huoqubing', why: '河西、漠北两役，封狼居胥，骑兵追到瀚海' },
       { id: 'cx_gaitu', why: '土司改流官，西南边疆从羁縻走向直接治理' },
       { id: 'bt_e_liaodong', why: '司马懿平辽东，中原王朝对辽东的一次收束' },
-      { id: 'ev_chanyuan', why: '岁币换和平，宋辽一百二十年无大战' },
+      { id: 'ev_chanyuan', why: '岁币换和平，宋辽百余年无大战' },
       { id: 'ev_jingkang', why: '联金灭辽的算盘落空，北宋亡于外交失据' },
       { id: 'regime_p_liao', why: '契丹立国二百余年，与北宋分庭抗礼' },
       { id: 'regime_p_xixia', why: '党项据河西，在宋辽金之间做第三方' },
