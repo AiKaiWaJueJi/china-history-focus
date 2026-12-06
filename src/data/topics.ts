@@ -144,6 +144,12 @@ export const TOPICS: Topic[] = [
       { id: 'f_yuqian', why: '土木之后守住京师，夺门之后被杀' },
       { id: 'f_xiean', why: '淝水捷报传来，他还在下棋' },
       { id: 'f_baozheng', why: '「关节不到，有阎罗包老」' },
+      { id: 'f_simaqian', why: '一部《史记》，把纪传体写成了两千年正史的模板' },
+      { id: 'f_wangxizhi', why: '兰亭一序，行书从此有了「天下第一」' },
+      { id: 'f_taoyuanming', why: '不为五斗米折腰，归去来兮成了文人的退路' },
+      { id: 'f_sushi', why: '诗文书画皆大家，一生被贬仍豁达' },
+      { id: 'f_hairui', why: '上疏骂皇帝，巡抚摧豪强，「海青天」不是白叫的' },
+      { id: 'f_guoshoujing', why: '授时历岁实与今公历相同，早了三百年' },
     ],
   },
   {
