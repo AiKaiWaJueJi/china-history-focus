@@ -1,7 +1,7 @@
 /**
  * verify-topics.mjs —— 主题速览页（/topics）验收（批次 37）
  * ---------------------------------------------------------------------------
- * 六条：从主页进得去 / 五个主题块 / 每块 ≥10 条 / 总入口数够 / 点开条目开抽屉 /
+ * 十项：从主页进得去 / 六个主题块 / 每块 ≥10 条 / 总入口数够 / 点开条目开抽屉 /
  * ESC 只关抽屉 / /codex 有回主题页的入口 / 无异常。
  */
 import puppeteer from 'puppeteer-core'
@@ -43,7 +43,7 @@ try {
   await sleep(600)
   check('点入口进入 /topics', page.url().endsWith('/topics'), page.url())
 
-  /* 2. 五个主题块，每块 ≥10 条 */
+  /* 2. 六个主题块，每块 ≥10 条 */
   const sections = await page.evaluate(() =>
     [...document.querySelectorAll('.topic-block')].map((block) => ({
       name: block.querySelector('.topic-name')?.textContent?.trim() ?? '',
@@ -51,14 +51,14 @@ try {
       first: block.querySelector('.topic-entry-name')?.textContent?.trim() ?? '',
     })),
   )
-  check('渲染 5 个主题块', sections.length === 5, sections.map((s) => s.name).join('/'))
+  check('渲染 6 个主题块', sections.length === 6, sections.map((s) => s.name).join('/'))
   check(
     '每个主题至少 10 条入口',
     sections.every((s) => s.items >= 10),
     sections.map((s) => `${s.name}:${s.items}`).join(' '),
   )
   const totalRows = sections.reduce((n, s) => n + s.items, 0)
-  check('入口总数 ≥ 60（全部来自既有条目）', totalRows >= 60, String(totalRows))
+  check('入口总数 ≥ 80（全部来自既有条目）', totalRows >= 80, String(totalRows))
   check(
     '每条入口都渲染出条目名（没有挂空的 id）',
     await page.evaluate(() =>
