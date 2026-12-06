@@ -9,23 +9,41 @@
  * 由 store 内部调用 navigateTo 完成导航（见 store/useAppStore.ts），
  * 因此 DynastyGallery / DynastyPanel 一行都没改。
  */
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { DynastyGallery } from './features/gallery/DynastyGallery'
 import { GallerySearch } from './features/gallery/GallerySearch'
-import { DynastyDetail } from './features/emperor-timeline/DynastyDetail'
-import { NanBeiTimeline } from './features/emperor-timeline/NanBeiTimeline'
-import { WuDaiTimeline } from './features/emperor-timeline/WuDaiTimeline'
-import { SongParallelTimeline } from './features/emperor-timeline/SongParallelTimeline'
-import { EndgameStage } from './features/endgame/EndgameStage'
-import { JinChronicleStage } from './features/endgame/JinChronicleStage'
-import { FallStage } from './features/fall/FallStage'
-import { CodexDrawer } from './features/codex/CodexDrawer'
-import { CodexIndex } from './features/codex/CodexIndex'
-import { TopicsPage } from './features/topics/TopicsPage'
 import { RouterBridge } from './router/RouterBridge'
 import { ErrorBoundary } from './lib/ErrorBoundary'
 import { useCodexStore } from './store/useCodexStore'
+
+/*
+ * 批次 42：路由级代码分割。
+ * 主页（挤压布局 + 顶栏检索）与全局抽屉保持同步，首屏不再为「可能永远不点」的
+ * 时间轴 / 沙盘 / 过渡页付下载成本；这几块在真进页面时再按需取。
+ */
+const DynastyDetail = lazy(() =>
+  import('./features/emperor-timeline/DynastyDetail').then((m) => ({ default: m.DynastyDetail })),
+)
+const NanBeiTimeline = lazy(() =>
+  import('./features/emperor-timeline/NanBeiTimeline').then((m) => ({ default: m.NanBeiTimeline })),
+)
+const WuDaiTimeline = lazy(() =>
+  import('./features/emperor-timeline/WuDaiTimeline').then((m) => ({ default: m.WuDaiTimeline })),
+)
+const SongParallelTimeline = lazy(() =>
+  import('./features/emperor-timeline/SongParallelTimeline').then((m) => ({ default: m.SongParallelTimeline })),
+)
+const EndgameStage = lazy(() =>
+  import('./features/endgame/EndgameStage').then((m) => ({ default: m.EndgameStage })),
+)
+const JinChronicleStage = lazy(() =>
+  import('./features/endgame/JinChronicleStage').then((m) => ({ default: m.JinChronicleStage })),
+)
+const FallStage = lazy(() => import('./features/fall/FallStage').then((m) => ({ default: m.FallStage })))
+const CodexIndex = lazy(() => import('./features/codex/CodexIndex').then((m) => ({ default: m.CodexIndex })))
+const TopicsPage = lazy(() => import('./features/topics/TopicsPage').then((m) => ({ default: m.TopicsPage })))
+const CodexDrawer = lazy(() => import('./features/codex/CodexDrawer').then((m) => ({ default: m.CodexDrawer })))
 
 /** 南北朝、五代十国都是多行并行时间轴，不复用单行帝王分页 */
 function DynastyRoute() {
@@ -120,16 +138,18 @@ function Shell() {
         {/* 页面级兜底：某一页 render 抛错时，只牺牲这一页，顶栏与抽屉仍在；
             key 用路径，换页即自动重挂（不需要用户手动点重试） */}
         <ErrorBoundary key={location.pathname} scope="当前页面">
-          <Routes>
-            <Route path="/" element={<DynastyGallery />} />
-            <Route path="/dynasty/:dynastyId" element={<DynastyRoute />} />
-            <Route path="/dynasty/:dynastyId/parallel" element={<SongParallelTimeline />} />
-            <Route path="/dynasty/:dynastyId/fall/:chapter?" element={<FallStage />} />
-            <Route path="/dynasty/:dynastyId/endgame" element={<EndgameRoute />} />
-            <Route path="/codex" element={<CodexIndex />} />
-            <Route path="/topics" element={<TopicsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+          <Suspense fallback={<div className="route-fallback" aria-live="polite">载入中…</div>}>
+            <Routes>
+              <Route path="/" element={<DynastyGallery />} />
+              <Route path="/dynasty/:dynastyId" element={<DynastyRoute />} />
+              <Route path="/dynasty/:dynastyId/parallel" element={<SongParallelTimeline />} />
+              <Route path="/dynasty/:dynastyId/fall/:chapter?" element={<FallStage />} />
+              <Route path="/dynasty/:dynastyId/endgame" element={<EndgameRoute />} />
+              <Route path="/codex" element={<CodexIndex />} />
+              <Route path="/topics" element={<TopicsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </ErrorBoundary>
       </main>
       </div>
@@ -141,7 +161,9 @@ function Shell() {
         floating
         onReset={() => useCodexStore.getState().close()}
       >
-        <CodexDrawer />
+        <Suspense fallback={null}>
+          <CodexDrawer />
+        </Suspense>
       </ErrorBoundary>
     </>
   )

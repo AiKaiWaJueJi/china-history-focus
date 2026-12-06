@@ -633,3 +633,14 @@
   color: rgba(201, 162, 39, 0.8);
   font-variant-numeric: tabular-nums;
 }
+
+  /* 批次 42：路由级 lazy 的占位，只在本页 chunk 未到时出现一瞬 */
+  .route-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    color: rgba(226, 214, 190, 0.35);
+  }
