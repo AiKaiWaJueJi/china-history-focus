@@ -9,7 +9,7 @@
 无后端，数据全在 `src/data/*.json`。
 
 **工程规模**：12 个朝代 · 22 章过渡页 · 11 盘沙盘 + 1 幅十六国势力变迁图 · 42 个古地理单元（面积守恒 208736）
-· **33 套验收脚本 / 887 条断言** + 1 套全链路冒烟（402 条，十二朝走一遍）。
+· **33 套验收脚本 / 888 条断言** + 1 套全链路冒烟（402 条，十二朝走一遍）。
 
 ---
 
@@ -51,16 +51,26 @@ node verify-journey.mjs    # 402 全链路冒烟：十二朝从周走到清，�
 
 ---
 
+## 不开 DSH / 离线打开
+
+双击项目根目录的 `open-china-history.bat`（或桌面的「中国历史·多维学习」快捷方式）：
+首次会自动 `npm run build`，然后用 `scripts/local-server.mjs` 在 5180 起本地静态服务并打开浏览器。
+不依赖 DSH，也不需要联网；关掉最小化的 `ChinaHistory` 窗口，或运行 `close-china-history.bat` 停服务。
+
+> 不要直接双击 `dist/index.html`：构建产物是子路径 + BrowserRouter，`file://` 下资源与路由都会挂。
+
+---
+
 ## 验收
 
-33 套脚本、887 条断言，全部跑一遍约 13 分钟（需要 dev server 在跑）；
+33 套脚本、888 条断言，全部跑一遍约 13 分钟（需要 dev server 在跑）；
 另有一份**不进 run-all** 的全链路冒烟 `verify-journey.mjs`（402 条，约 8 分钟，改路由/结构/抽屉后必跑）。
 
 > 一条命令跑全量：`node scripts/run-all-verify.mjs`（几何 4 套 + 数据层 2 套 + UI 27 套，逐套汇总；时间敏感的用例失败会自动重试一次并打印首次结果）。
 
 ```bash
-# UI：27 套 806 条
-node verify-gallery.mjs      # 33   主页（检索 / 最近读过 / 白话桥 / 键盘）
+# UI：27 套 807 条
+node verify-gallery.mjs      # 34   主页（检索 / 最近读过 / 白话桥 / 键盘）
 node verify-bounds.mjs       #  4   主页 12 模块挤压边界
 node verify-dwell.mjs        #  8   悬停驻留
 node verify-timeline.mjs     # 20   时间轴

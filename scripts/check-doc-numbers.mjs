@@ -66,7 +66,7 @@ check('辽夏金 29 君主', has(`辽夏金 ${parRulers}`), `数据 ${parRulers}
 
 /* README 是接手第一眼看的，验收数字不能只对在交接文档里 */
 const README = readFileSync('README.md', 'utf8')
-check('README 验收数字', README.includes('33 套验收脚本 / 887 条断言'), 'README 的套数/条数没跟上')
+check('README 验收数字', README.includes('33 套验收脚本 / 888 条断言'), 'README 的套数/条数没跟上')
 
 /* ---------- 报告 ---------- */
 const failed = checks.filter((c) => !c.ok)
