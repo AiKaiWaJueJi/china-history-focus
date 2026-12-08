@@ -162,6 +162,12 @@ export const TOPICS: Topic[] = [
       { id: 'f_liuzongyuan', why: '永州八记与《捕蛇者说》，贬谪里写出的文章' },
       { id: 'f_zhuxi', why: '集理学大成，四书从此成为科举教科书' },
       { id: 'f_wangyangming', why: '知行合一、致良知，心学影响了整个东亚' },
+      { id: 'f_kongzi', why: '「学而时习之」：儒家开口第一句' },
+      { id: 'f_mengzi', why: '民贵君轻，后世谏臣的底气' },
+      { id: 'f_laozi', why: '道法自然，中国思想里的另一条路' },
+      { id: 'f_zhuangzi', why: '逍遥游与齐物论，把自由写成寓言' },
+      { id: 'f_xunzi', why: '性恶与礼法，教出两个法家学生' },
+      { id: 'f_lisi', why: '郡县、书同文、度量衡，秦制的执行者' },
     ],
   },
   {
