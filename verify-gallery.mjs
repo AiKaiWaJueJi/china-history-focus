@@ -260,6 +260,21 @@ try {
   await sleep(500)
   check('ESC 返回朝代主页', Boolean(await page.$('.gallery')))
 
+  /* ---------------- 朝代纹样（批次 49：线上 /artifacts/*.svg 曾 404） ---------------- */
+  const artifact = await page.evaluate(async () => {
+    const el = document.querySelector('.dyn-panel')
+    const raw = el ? getComputedStyle(el).getPropertyValue('--media') : ''
+    const m = raw.match(/url\(["']?([^"')]+)["']?\)/)
+    if (!m) return { ok: false, url: '', status: 0, type: '' }
+    const res = await fetch(m[1])
+    return { ok: res.ok, url: m[1], status: res.status, type: res.headers.get('content-type') ?? '' }
+  })
+  check(
+    '朝代纹样图能加载（/artifacts 子路径正确）',
+    artifact.ok && /svg|image/.test(artifact.type),
+    JSON.stringify(artifact),
+  )
+
   /* ---------------- 主页检索框（批次 34） ---------------- */
   const hasSearch = Boolean(await page.$('.gallery-search input'))
   check('主页顶栏有检索框', hasSearch)

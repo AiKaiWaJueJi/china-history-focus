@@ -14,6 +14,7 @@ import type { CSSProperties } from 'react'
 import type { Dynasty } from '../../core/types'
 import { resolveDynastyFont, shortPeriod } from '../../lib/fonts'
 import { dynastyReadStats, useReadProgress } from '../../lib/readProgress'
+import { assetUrl } from '../../lib/assetUrl'
 
 interface DynastyPanelProps {
   dynasty: Dynasty
@@ -39,7 +40,7 @@ export function DynastyPanel({ dynasty, index, onOpen }: DynastyPanelProps) {
   const style: PanelStyle = {
     '--accent': dynasty.accent,
     '--accent-soft': dynasty.accentSoft,
-    '--media': `url("${dynasty.artifact}")`,
+    '--media': `url("${assetUrl(dynasty.artifact)}")`,
     // 字体随朝代变化：篆/隶/楷/行，按数据的 fontStyle 字段解析
     '--font-dynasty': resolveDynastyFont(dynasty.fontStyle),
   }
