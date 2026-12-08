@@ -9,7 +9,7 @@
 无后端，数据全在 `src/data/*.json`。
 
 **工程规模**：12 个朝代 · 22 章过渡页 · 12 盘沙盘 · 42 个古地理单元（面积守恒 208736）
-· **29 套验收脚本 / 773 条断言** + 1 套全链路冒烟（402 条，十二朝走一遍）。
+· **33 套验收脚本 / 887 条断言** + 1 套全链路冒烟（402 条，十二朝走一遍）。
 
 ---
 
@@ -41,8 +41,8 @@ npm install
 npm run dev -- --port 5180      # http://localhost:5180
 npm run build                   # 先跑 tsc -b，再 vite build
 npx tsc -b --pretty false       # 只做类型检查
-node verify-codex.mjs      # 18  百科库数据层（id/关联/标记/原文/BFS 下钻/字段形状）
-node verify-codex-ui.mjs   # 26  档案抽屉交互（含「秦始皇 → 书同文」这条黑屏回归）
+node verify-codex.mjs      # 35  百科库数据层（id/关联/标记/原文/BFS 下钻/字段形状）
+node verify-codex-ui.mjs   # 37  档案抽屉交互（含「秦始皇 → 书同文」这条黑屏回归）
 node verify-journey.mjs    # 402 全链路冒烟：十二朝从周走到清，约 8 分钟
 ```
 
@@ -53,14 +53,14 @@ node verify-journey.mjs    # 402 全链路冒烟：十二朝从周走到清，�
 
 ## 验收
 
-29 套脚本、773 条断言，全部跑一遍约 10 分钟（需要 dev server 在跑）；
+33 套脚本、887 条断言，全部跑一遍约 13 分钟（需要 dev server 在跑）；
 另有一份**不进 run-all** 的全链路冒烟 `verify-journey.mjs`（402 条，约 8 分钟，改路由/结构/抽屉后必跑）。
 
-> 一条命令跑全量：`node scripts/run-all-verify.mjs`（几何 4 套 + 数据层 1 套 + UI 24 套，逐套汇总；时间敏感的用例失败会自动重试一次并打印首次结果）。
+> 一条命令跑全量：`node scripts/run-all-verify.mjs`（几何 4 套 + 数据层 2 套 + UI 27 套，逐套汇总；时间敏感的用例失败会自动重试一次并打印首次结果）。
 
 ```bash
-# UI：24 套 702 条
-node verify-gallery.mjs      # 24   主页
+# UI：27 套 806 条
+node verify-gallery.mjs      # 33   主页（检索 / 最近读过 / 白话桥 / 键盘）
 node verify-bounds.mjs       #  4   主页 12 模块挤压边界
 node verify-dwell.mjs        #  8   悬停驻留
 node verify-timeline.mjs     # 20   时间轴
@@ -70,23 +70,26 @@ node verify-dongqian.mjs     # 20   平王东迁段间过渡
 node verify-qin.mjs          # 27   秦朝 + 楚漢入口
 node verify-chuhan.mjs       # 13   楚漢沙盘
 node verify-sandbox-note.mjs #  7   沙盘文案口径
-node verify-endgame.mjs      # 109  战国沙盘（最全）
-node verify-han.mjs          # 19   漢朝时间轴
+node verify-endgame.mjs      # 113  战国沙盘（最全）
+node verify-han.mjs          # 25   漢朝时间轴
 node verify-sanguo.mjs       # 16   三国沙盘
 node verify-map-points.mjs   #  6   三图要地/关隘方位
 node verify-han-visuals.mjs  #  6   漢朝过渡配图
 node verify-jin.mjs          # 12   晋朝时间轴
-node verify-jin-sandbox.mjs  # 17   十六国沙盘
+node verify-jin-sandbox.mjs  # 19   十六国沙盘
 node verify-nanbei.mjs       # 45   南北朝 8 页分页
 node verify-nanbei-end.mjs   # 15   南北朝收尾沙盘
 node verify-frame.mjs        # 60   七朝骨架（隋唐宋元明清）
-node verify-wudai.mjs        # 15   五代十国并行时间轴
+node verify-wudai.mjs        # 20   五代十国并行时间轴
 node verify-sandbox.mjs      # 91   七朝沙盘（底板/疆域/要地/路线 + UI）
 node verify-segment-intro.mjs # 84   段间过渡（周秦汉晋唐五代宋清：下滚进页 / 上滚返回 / 演完落点）
-node verify-codex-ui.mjs     # 26   档案抽屉交互（含「秦始皇 → 书同文」黑屏回归）
+node verify-codex-ui.mjs     # 37   档案抽屉交互（含「秦始皇 → 书同文」黑屏回归）
+node verify-codex-index.mjs  # 32   档案总目（检索 / 筛选 / 事件注解 / 白话桥）
+node verify-topics.mjs       # 10   主题速览（六主题 / 148 入口 / 点开抽屉）
 
-# 数据层：1 套 23 条
-node verify-codex.mjs        # 18   百科库（字段形状 / 关联不悬空 / 战役必有原文+译文 / BFS 下钻）
+# 数据层：2 套 45 条
+node verify-codex.mjs        # 35   百科库（字段形状 / 关联不悬空 / 战役必有原文+译文 / BFS 下钻）
+node scripts/check-content-claims.mjs # 10 生平文本可计算断言（在位年 / 第N位 / 绝对年份）
 
 # 几何：4 套 36 条（离线，不需要 dev server）
 node check-zhanguo-geo.mjs   # 9   战国七雄
@@ -125,7 +128,7 @@ src/
   assets/                 过渡页配图（豆包生成，裁角标压 1600×900）
 public/portraits/         帝王画像（漢为历史画像 webp，其余为程序化占位 SVG）
 scripts/                  生成器（占位图 / 沙盘版图 / 谥法口径 / 图片裁切）
-  data/china-cells.json   沙盘底板：35 个地理单元（真实省界投影简化）
+  data/china-cells.json   沙盘底板：42 个地理单元（真实省界投影简化）
   data/china-provinces-100000.json  底板真源（省界 GeoJSON）
   lib/geo-lib.mjs         投影 / 城市表 / 多边形并集 / 标签排布
   lib/cities-hist.mjs     史书行军地名坐标补表
